@@ -14,6 +14,19 @@ Entry format: date, who, then short bullets under **Done**, **Found** (bugs, sur
 
 ---
 
+## 2026-12-06 (16:50), Yoon Woo's Claude
+
+**Done.** Branch `unslop` (commit `ceded62`), not merged: a full redesign pass of the page with the
+unslop skill Yoon Woo installed, at his choice ("Full unslop"). Grey desk, white sheet and
+notebook, one pen accent, Newsreader for answers, no gradients or glass. Only
+`glyph/static/index.html`, a bundled font and `CLAUDE.md` changed; 89 checks pass; seen on
+`--demo --mock` in both modes, not on the camera. The look is written up at the top of "Look" in
+that branch's `CLAUDE.md`.
+
+**Need from the other side.**
+[open] Yoon Woo: look at it on the Mac (`git fetch && git checkout unslop`, `bash start.sh --demo --mock`)
+and say whether it replaces the look on `main`.
+
 ## 2026-11-23 (23:15), Yoon Woo's Claude
 
 **The plan for tomorrow changed. Read this before anything else.**
