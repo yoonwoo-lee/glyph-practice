@@ -20,6 +20,24 @@ The README covers how to run it; this file covers the why and the plan.
   steps and the stuck-nudge task below are kept as written; whoever builds the nudge follows the task.
 - **The name may change** (Glyf, Glyff and Gliff were floated Nov 19: there are already several
   "glyph" AI products). It is one setting, `GLYPH_NAME` in `.env`. Don't hard-code the name anywhere.
+- **Look, Dec 6 (branch `unslop`; this replaces every look note below, which is kept as the record of
+  `main`).** Yoon Woo installed the unslop skill (github.com/heydamir/unslop, CC BY 4.0, by Damir
+  Sokolovsky) and, shown its audit, chose "Full unslop" over keeping the sky-to-pink field. The page
+  is now a desk: grey surfaces (`--desk`, a shade warmer in Humanities, `--desk-warm`, crossfaded),
+  the white sheet with a neutral shadow, a white notebook on the right, blue-black text (`--ink`,
+  `--ink-2`, `--ink-3`), hairlines. **One accent, the pen** (`--pen` `#B92F75`): what is being read
+  right now (the sheet's edge, the scan line, the status dot, the caret) and the student's mark drawn
+  as a pen stroke beside each answer. Nothing else is colored except the highlighter colors, which
+  are the student's. No gradients, glows, colored shadows or frosted glass; no slanted or wide type.
+  Archivo 400/500/600 for the interface; **Newsreader** (bundled, OFL) for what Glyph says: the
+  answer (first sentence in ink, the rest a step quieter, no bold) and the study guide's headings.
+  A word answer starts with the word wearing its mark (underline, box or ellipse in pen). The
+  close-up of the mark is a paper clipping, turned 1.5 degrees. Mark icons are drawn slightly uneven,
+  like pen strokes. End session is the one filled (ink) button. Spacing on a 4px grid; one easing
+  curve (`--ease`). Gone: the drifting background, the line of light on a mode switch, the height
+  animation of the opening (it fades), hover lifts. Kept: answers written letter by letter, the
+  scan line while reading, the legend rows coming in after a mode change. Single-sentence labels
+  have no period. `tune.html` is untouched. Not merged to `main`: he has only seen screenshots.
 - **Look:** a light sky blue `#45B6EC`, white `#FCFFFF` and hot pink `#D83995` (from Yoon Woo's reference,
   Nov 19; he asked for the blue lighter than the reference's `#0593C6`, which now only adds depth in one corner).
   The colors must **blend**: one field of sky blue with a pink bloom runs behind the whole window, and

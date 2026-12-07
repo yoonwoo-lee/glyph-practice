@@ -4,365 +4,313 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__NAME__</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FCFFFF'/%3E%3Cg fill='none' stroke-width='4.2' stroke-linecap='round'%3E%3Cpath d='M24.6 9.6A10.6 10.6 0 1 0 26.6 16' stroke='%23062A40'/%3E%3Cpath d='M26.6 16H17.4' stroke='%23E56BAE'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FFFFFF'/%3E%3Cg fill='none' stroke-width='4.2' stroke-linecap='round'%3E%3Cpath d='M24.6 9.6A10.6 10.6 0 1 0 26.6 16' stroke='%23171A1F'/%3E%3Cpath d='M26.6 16H17.4' stroke='%23B92F75'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="/static/fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  /* One family, three widths: wide for the name and the numbers, normal for reading, narrow for labels. */
+  /* Two families. Archivo for the interface; Newsreader, a book face, for what Glyph says. */
   @font-face { font-family: "Archivo"; src: url(/static/fonts/Archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+  @font-face { font-family: "Newsreader"; src: url(/static/fonts/Newsreader.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
 
-  /* One field of color runs behind everything: sky blue with a hot pink bloom melting into it.
-     The paper and the answers float on it. Hot pink is whatever is being read right now. */
+  /* A desk: grey surfaces, white paper, blue-black ink. One accent, the pen. It marks whatever Glyph
+     is reading right now and draws the student's mark beside each answer; nothing else wears it.
+     The highlighter colors are the student's own and stay as they are. */
   :root {
-    --sky: #45B6EC; --sky-deep: #0B7FB0; --sky-mid: #2CA5DE; --sky-soft: #A6DFF8; --sky-pale: #E6F6FD; --sky-line: #BFE6F7;
-    --pink: #E56BAE; --pink-deep: #C24C8E; --pink-soft: #F3A3D0; --pink-pale: #FBE4F1;
-    --white: #FCFFFF; --ink: #062A40; --soft: #45667A; --faint: #5B7A8C; --line: #D9E8EF; --bad: #C4281C;
-    --blend: linear-gradient(100deg, var(--sky) 0%, #A996DD 55%, var(--pink) 100%);
-    --frost: rgba(252,255,255,.76);
+    --desk: #ECEEF0; --desk-warm: #F2EEE7;
+    --paper: #FFFFFF; --raised: #F4F4F3;
+    --ink: #171A1F; --ink-2: #4A4F57; --ink-3: #676C74;
+    --hair: rgba(23,26,31,.09); --hair-2: rgba(23,26,31,.16);
+    --pen: #B92F75; --pen-wash: rgba(185,47,117,.08);
+    --good: #15803D; --bad: #C62828;
     --yellow: #FFE234; --green: #5ED67E; --blue: #62BEFF; --hl-pink: #FF78BE;
     --font: "Archivo", "Helvetica Neue", "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+    --book: "Newsreader", Georgia, "Times New Roman", serif;
+    --ease: cubic-bezier(.22, 1, .36, 1);
+    --lift-1: 0 1px 2px rgba(0,0,0,.05); --lift-2: 0 8px 24px rgba(0,0,0,.06);
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
-  body { margin: 0; font: 400 15px/1.5 var(--font); color: var(--ink); background: var(--sky); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { margin: 0; font: 400 15px/22px var(--font); color: var(--ink); background: var(--desk); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   button { font: inherit; cursor: pointer; color: inherit; }
-  :focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; }
   .hide { display: none !important; }
   .num { font-variant-numeric: tabular-nums; }
   svg.g { width: 1em; height: 1em; flex: none; }
+  .gmark .ring { stroke: var(--ink); } .gmark .bar { stroke: var(--pen); }
 
-  /* Humanities mode: warm peach where STEM is sky blue. Everything that was sky follows.
-     The colors are registered, so the field turns from one to the other instead of jumping. */
-  @property --sky { syntax: '<color>'; inherits: true; initial-value: #45B6EC; }
-  @property --sky-mid { syntax: '<color>'; inherits: true; initial-value: #2CA5DE; }
-  @property --sky-deep { syntax: '<color>'; inherits: true; initial-value: #0B7FB0; }
-  @property --page-shadow { syntax: '<color>'; inherits: true; initial-value: rgba(124,92,214,.78); }
-  :root { --page-shadow: rgba(124,92,214,.78);
-  }  /* (no transition here: animating colors on :root restyled the whole window every frame and made the switch lag; the field crossfades in .app::after) */
-  :root[data-mode="editor"] { --sky: #F4A98C; --sky-mid: #EF9A7A; --sky-deep: #B4532F; --sky-soft: #F9CFBD; --sky-pale: #FDEEE6; --sky-line: #F6D3C4; --page-shadow: rgba(222,84,160,.72); }
+  /* The desk on the left, the notebook on the right. In Humanities the desk is a shade warmer:
+     a second still layer faded in over the first, so the switch costs no repaint of the window. */
   .app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: 100vh; min-height: 620px;
-    position: relative; isolation: isolate; overflow: hidden;
-    background:
-      radial-gradient(46% 40% at 56% 3%, rgba(222,244,254,.88), transparent 72%),
-      radial-gradient(34% 32% at 5% 6%, rgba(5,147,198,.42), transparent 72%),
-      linear-gradient(150deg, #2CA5DE 0%, #45B6EC 44%, #8FD6F6 100%); }
-  /* Humanities: the same field in peach, faded in over the sky one. A crossfade between two
-     still layers, so the switch costs no repaint of the window (it stuttered the mode thumb). */
-  .app::after { content: ""; position: absolute; inset: 0; z-index: -3; pointer-events: none; opacity: 0;
-    transition: opacity .9s ease;
-    background:
-      radial-gradient(46% 40% at 56% 3%, rgba(255,241,230,.88), transparent 72%),
-      radial-gradient(34% 32% at 5% 6%, rgba(226,120,84,.5), transparent 72%),
-      linear-gradient(150deg, #EF9A7A 0%, #F4A98C 44%, #F8C9AE 100%); }
+    position: relative; isolation: isolate; overflow: hidden; background: var(--desk); }
+  .app::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; background: var(--desk-warm); transition: opacity .4s var(--ease); }
   :root[data-mode="editor"] .app::after { opacity: 1; }
-  /* The blooms: one soft pink glow rising from the bottom left corner and a fainter one bottom right
-     (several stronger ones read as blotches); light at the top; deep blue in the top left corner. */
-  .app::before { content: ""; position: absolute; inset: -14%; z-index: -2; pointer-events: none;
-    background:
-      radial-gradient(54% 50% at 9% 90%, rgba(229,107,174,.74), rgba(229,107,174,.34) 46%, rgba(229,107,174,0) 80%),
-      radial-gradient(34% 50% at 11% 50%, rgba(236,140,192,.44), rgba(236,140,192,0) 78%),
-      radial-gradient(26% 26% at 90% 93%, rgba(229,107,174,.30), rgba(229,107,174,0) 74%);
-    animation: drift 30s ease-in-out infinite alternate; will-change: transform; }
-  @keyframes drift { from { transform: translate3d(-2%, 1.5%, 0) scale(1); } to { transform: translate3d(3%, -2.5%, 0) scale(1.08); } }
 
-
-  /* ================= left: the scan bed ================= */
-  .eye { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 22px 28px 20px; color: var(--ink); }
-  .glass { background: var(--frost); color: var(--ink); border: 1px solid rgba(255,255,255,.75); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); box-shadow: 0 16px 34px -20px rgba(6,70,105,.5); }
-  .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; row-gap: 10px; }
-  .brand .logo { width: 36px; height: 36px; flex: none; border-radius: 11px; background: var(--white); display: grid; place-items: center; box-shadow: 0 10px 22px -10px rgba(6,70,105,.5); }
-  .brand .logo svg { width: 22px; height: 22px; }
-  .brand .word { font-size: 30px; font-weight: 800; font-stretch: 125%; letter-spacing: -0.035em; line-height: 1; }
-  .state { margin-left: auto; display: flex; align-items: center; gap: 9px; border-radius: 999px; padding: 6px 15px 6px 12px; font-weight: 600; font-size: 14px; transition: background .3s, color .3s, box-shadow .3s; }
-  .state .lamp { width: 10px; height: 10px; border-radius: 50%; background: var(--sky); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sky) 28%, transparent); }
-  .state.wait .lamp { background: var(--faint); box-shadow: none; }
-  .state.busy { background: var(--tag-fill); border-color: transparent; color: var(--white); box-shadow: none; }
-  .state.busy .lamp { background: var(--white); box-shadow: none; animation: pulse .8s ease-in-out infinite; }
+  /* ================= left: the desk ================= */
+  .eye { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0 24px 24px; }
+  .brand { display: flex; align-items: center; gap: 12px; min-height: 64px; flex-wrap: wrap; row-gap: 8px; }
+  .brand .logo { display: grid; place-items: center; flex: none; }
+  .brand .logo svg { width: 24px; height: 24px; display: block; }
+  .brand .word { font-size: 18px; font-weight: 600; line-height: 1; margin-left: -4px; }
+  .state { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+  .lamp { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; }
+  .state.wait .lamp { background: var(--ink-3); opacity: .5; }
+  .state.busy { color: var(--ink); }
+  .state.busy .lamp, .reading .lamp { background: var(--pen); animation: pulse 1.2s ease-in-out infinite; }
   .state.bad .lamp { background: var(--bad); }
-  @keyframes pulse { 50% { transform: scale(1.7); opacity: .5; } }
+  @keyframes pulse { 50% { opacity: .3; } }
 
-  /* Student or editor: which set of marks is in use. The thumb slides between the two and takes its
-     color from where it stands: the sky end of the blend for the first mode, the pink end for the last. */
-  .modes { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-left: 8px; padding: 3px; border-radius: 999px; }
-  .modes button { position: relative; z-index: 1; border: 0; background: none; min-width: 82px; padding: 5px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--soft); white-space: nowrap; transition: color .35s ease; }
-  .modes button:hover { color: var(--ink); }
-  .modes button[aria-pressed="true"] { color: var(--white); cursor: default; }
-  .modes button { font-variant-numeric: tabular-nums; }
-  .modes .thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n, 2)); border-radius: 999px;
-    background: linear-gradient(100deg, var(--sky-deep) 0%, #2C8FD0 30%, #7559A8 64%, var(--pink-deep) 100%) no-repeat; background-size: calc(var(--n, 2) * 100%) 100%;
-    background-position: calc(var(--i, 0) * 100% / max(1, var(--n, 2) - 1)) 0; transform: translateX(calc(var(--i, 0) * 100%));
-    box-shadow: 0 10px 18px -10px rgba(6,70,105,.9); }
-  .modes.ready .thumb { transition: transform .45s cubic-bezier(.4,0,.2,1), background-position .45s ease; will-change: transform; }
-  /* One thin line of light crosses the window when the mode changes, towards the side of the new
-     mode, and what belongs to the mode is replaced behind it. Once, and quickly. */
-  .msweep { position: absolute; top: 0; bottom: 0; left: 0; width: 9vw; z-index: 6; pointer-events: none; opacity: 0;
-    background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--sky) 5%, transparent) 60%, rgba(229,107,174,.08) 100%);
-    border-right: 1.5px solid transparent; border-image: linear-gradient(to bottom, var(--sky) 0%, var(--white) 46%, var(--pink) 100%) 1; }
-  .msweep.fwd { animation: msweep-f .8s cubic-bezier(.5,0,.25,1) both; }
-  .msweep.back { animation: msweep-b .8s cubic-bezier(.5,0,.25,1) both; }
-  @keyframes msweep-f { 0% { transform: translateX(-10vw); opacity: 0; } 14%, 86% { opacity: 1; } 100% { transform: translateX(101vw); opacity: 0; } }
-  @keyframes msweep-b { 0% { transform: translateX(101vw) scaleX(-1); opacity: 0; } 14%, 86% { opacity: 1; } 100% { transform: translateX(-10vw) scaleX(-1); opacity: 0; } }
-  /* The rows and keys of the new mode come in one after another, from the side the line came from. */
-  .swap > * { animation: comein .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--k, 0) * 50ms + 70ms); }
-  @keyframes comein { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * -14px)); } }
+  /* Two-way switches: the mode (which set of marks is in use) and which picture is large. */
+  .modes, .switch { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 2px; border-radius: 8px; background: rgba(23,26,31,.06); }
+  .modes { margin-left: 4px; }
+  .modes button, .switch button { position: relative; z-index: 1; border: 0; background: none; height: 28px; min-width: 80px; padding: 0 12px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--ink-2); white-space: nowrap; transition: color .15s var(--ease); }
+  .modes button:hover, .switch button:hover { color: var(--ink); }
+  .modes button[aria-pressed="true"] { color: var(--ink); cursor: default; }
+  .modes .thumb { position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / var(--n, 2)); border-radius: 6px; background: var(--paper);
+    box-shadow: 0 0 0 1px var(--hair), var(--lift-1); transform: translateX(calc(var(--i, 0) * 100%)); }
+  .modes.ready .thumb { transition: transform .2s var(--ease); }
+  .switch button.on { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--hair), var(--lift-1); cursor: default; }
+  /* The rows of the new mode come in one after another. */
+  .swap > * { animation: comein .4s var(--ease) both; animation-delay: calc(min(var(--k, 0), 5) * 50ms); }
+  @keyframes comein { from { opacity: 0; transform: translateY(8px); } }
 
-  .seeing { display: flex; align-items: center; gap: 12px; margin: 16px 0 10px; }
-  .seeing h2 { margin: 0; font-size: 14px; font-weight: 700; }
-  .switch { margin-left: auto; display: flex; background: rgba(255,255,255,.38); border: 1px solid rgba(255,255,255,.7); border-radius: 10px; padding: 2px; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-  .switch button { border: 0; background: transparent; color: var(--ink); padding: 4px 14px; font-size: 13px; font-weight: 700; border-radius: 8px; }
-  .switch button.on { background: var(--white); color: var(--ink); }
+  .seeing { display: flex; justify-content: flex-end; margin: 0 0 12px; }
 
-  /* The bed: the picture fitted inside. */
+  /* The sheet, flattened, lying on the desk. */
   .stage { position: relative; flex: 1; min-height: 0; }
-  /* The pink gathers behind the paper while a mark is being read. */
-  .stage::before { content: ""; position: absolute; inset: -9% -7%; pointer-events: none; opacity: 0; transition: opacity .7s ease;
-    background: radial-gradient(48% 46% at 50% 54%, rgba(229,107,174,.40), rgba(229,107,174,.14) 55%, rgba(229,107,174,0) 74%); }
-  .stage.scanning::before { opacity: 1; }
-  /* The page's shadow is the mode's accent: purple (where sky meets pink) in STEM, pink in Humanities. */
-  .fit { position: absolute; background: var(--white); box-shadow: 0 0 0 2px var(--white), 0 30px 60px -18px var(--page-shadow), 0 10px 22px -12px var(--page-shadow); transition: box-shadow .4s; }
+  .fit { position: absolute; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), 0 1px 2px rgba(0,0,0,.05), 0 12px 32px -8px rgba(0,0,0,.12); transition: box-shadow .2s var(--ease); }
   .fit > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .fit > svg.hud { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 
-  /* While a mark is being read: a thin line passes slowly down the picture, and the picture gets a
-     fine pink edge. Kept quiet on purpose: a tall, fast, glowing bar was too much. */
-  .sweep { position: absolute; left: 0; right: 0; top: 0; height: 9%; opacity: 0; pointer-events: none;
-    background: linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--sky) 8%, transparent) 55%, rgba(229,107,174,.14) 100%); border-bottom: 1.5px solid rgba(229,107,174,.7); }
-  .stage.scanning .sweep, .stage.taking .sweep { opacity: 1; animation: sweep 2.8s cubic-bezier(.45,.05,.55,.95) infinite; }
-  .stage.taking .sweep { filter: saturate(0) brightness(1.6); }  /* a pale line while a new sheet is taken in: nothing is being "read" */
-  .stage.scanning .fit { box-shadow: 0 0 0 2px var(--pink), 0 0 0 5px rgba(229,107,174,.14), 0 30px 60px -18px var(--page-shadow), 0 10px 22px -12px var(--page-shadow); }
-  @keyframes sweep { from { transform: translateY(-100%); } to { transform: translateY(1112%); } }
+  /* While a mark is being read: the sheet gets a fine pen edge and one thin line passes down it. */
   .fit .clip { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .sweep { position: absolute; inset: 0; border-top: 1.5px solid var(--pen); opacity: 0; }
+  .stage.scanning .sweep, .stage.taking .sweep { opacity: 1; animation: sweep 2.8s linear infinite; }
+  .stage.taking .sweep { border-top-color: var(--ink-3); }   /* a grey line while a new sheet is taken in: nothing is being "read" */
+  .stage.scanning .fit { box-shadow: 0 0 0 1.5px var(--pen), 0 1px 2px rgba(0,0,0,.05), 0 12px 32px -8px rgba(0,0,0,.12); }
+  @keyframes sweep { from { transform: translateY(0); } to { transform: translateY(100%); } }
 
-  .hud .corner { fill: none; stroke: var(--sky-deep); stroke-width: 3; stroke-linecap: square; }
-  .hud .corner.loose { stroke-dasharray: 4 5; stroke-width: 2; }
-  .hud .sheet { fill: rgba(138,212,240,.14); stroke: var(--white); stroke-width: 2.5; stroke-linejoin: round; }
-  .hud .sheet-dot { fill: var(--pink); stroke: var(--white); stroke-width: 2; }
-  .hud .hl { fill: none; stroke-width: 2.5; }
+  .hud .corner { fill: none; stroke: var(--ink); stroke-opacity: .5; stroke-width: 2; stroke-linecap: square; }
+  .hud .corner.loose { stroke-dasharray: 4 5; stroke-width: 1.5; }
+  .hud .sheet { fill: rgba(255,255,255,.12); stroke: #fff; stroke-width: 2; stroke-linejoin: round; }
+  .hud .sheet-dot { fill: var(--pen); stroke: #fff; stroke-width: 2; }
+  .hud .hl { fill: none; stroke-width: 2; }
   /* Every other place a boxed word appears. They arrive one after another, in reading order. */
-  .hud .found { fill: color-mix(in srgb, var(--sky) 20%, transparent); stroke: var(--sky-deep); stroke-width: 2; stroke-linejoin: round; }
-  .hud .found.in { transform-box: fill-box; transform-origin: center; animation: lock .4s cubic-bezier(.2,.9,.2,1) both; animation-delay: calc(var(--k, 0) * 70ms); }
-  .hud .cover { fill: rgba(6,42,64,.10); stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 5; }
-  .hud .mark { fill: none; stroke: var(--pink); stroke-width: 3; stroke-linecap: square; stroke-linejoin: round; }
+  .hud .found { fill: var(--pen-wash); stroke: var(--pen); stroke-width: 1.5; stroke-linejoin: round; }
+  .hud .found.in { transform-box: fill-box; transform-origin: center; animation: lock .3s var(--ease) both; animation-delay: calc(min(var(--k, 0), 5) * 50ms); }
+  .hud .cover { fill: rgba(23,26,31,.08); stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  .hud .mark { fill: none; stroke: var(--pen); stroke-width: 2; stroke-linecap: square; stroke-linejoin: round; }
   .hud .mark.new { stroke-width: 1.5; stroke-dasharray: 5 5; }
-  .hud .mark.read { stroke: var(--sky-deep); }
-  .hud g.lock { transform-box: fill-box; transform-origin: center; animation: lock .45s cubic-bezier(.2,.9,.2,1) both; }
-  @keyframes lock { from { transform: scale(1.5); opacity: 0; } }
-  .hud .tag rect { fill: var(--pink); } .hud .tag.read rect { fill: var(--sky-deep); }
-  .hud .tag text { fill: var(--white); font: 700 12px var(--font); font-stretch: 85%; }
+  .hud .mark.read { stroke: var(--ink); stroke-opacity: .6; }
+  .hud g.lock { transform-box: fill-box; transform-origin: center; animation: lock .3s var(--ease) both; }
+  @keyframes lock { from { transform: scale(1.06); opacity: 0; } }
+  .hud .tag rect { fill: var(--pen); } .hud .tag.read rect { fill: var(--ink); }
+  .hud .tag text { fill: #fff; font: 500 12px var(--font); }
 
   .empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; pointer-events: none; }
-  .empty div { background: var(--frost); color: var(--ink); border: 1px solid rgba(255,255,255,.75); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-radius: 16px; padding: 18px 24px; max-width: 330px; box-shadow: 0 20px 40px -20px rgba(6,70,105,.5); }
-  .empty b { display: block; font-size: 20px; font-stretch: 112%; font-weight: 700; letter-spacing: -0.01em; }
-  .empty span { color: var(--soft); font-size: 14px; }
+  .empty div { background: var(--paper); border-radius: 12px; padding: 16px 20px; max-width: 320px; box-shadow: 0 0 0 1px var(--hair), var(--lift-2); }
+  .empty b { display: block; font-size: 15px; font-weight: 500; }
+  .empty span { color: var(--ink-2); font-size: 14px; line-height: 20px; }
 
-  .pip { position: absolute; right: 12px; bottom: 12px; padding: 0; border: 2px solid var(--white); border-radius: 10px; overflow: hidden; background: var(--ink); line-height: 0; box-shadow: 0 16px 30px -12px rgba(6,70,105,.6); z-index: 3; }
-  .pip img { display: block; width: auto; height: auto; max-width: min(200px, 26vw); max-height: 170px; }
-  .pip span { position: absolute; left: 0; bottom: 0; background: var(--white); color: var(--ink); font-size: 11px; font-weight: 700; line-height: 1; padding: 5px 8px; border-top-right-radius: 8px; }
-  .note { position: absolute; left: 12px; bottom: 12px; background: var(--white); color: var(--ink); font-weight: 600; font-size: 13px; padding: 8px 12px 8px 14px; border-radius: 10px; max-width: 60%; z-index: 3; box-shadow: inset 4px 0 0 var(--pink), 0 14px 26px -14px rgba(6,70,105,.5); }
+  .pip { position: absolute; right: 12px; bottom: 12px; padding: 0; border: 0; border-radius: 8px; overflow: hidden; background: var(--ink); line-height: 0; z-index: 3; box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--hair-2), var(--lift-2); }
+  .pip img { display: block; width: auto; height: auto; max-width: min(200px, 26vw); max-height: 168px; }
+  .pip span { position: absolute; left: 0; bottom: 0; background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 500; line-height: 16px; padding: 4px 8px; border-top-right-radius: 6px; }
+  .note { position: absolute; left: 12px; bottom: 12px; background: var(--paper); color: var(--ink-2); font-size: 13px; line-height: 20px; padding: 8px 12px; border-radius: 8px; max-width: 60%; z-index: 3; box-shadow: 0 0 0 1px var(--hair), var(--lift-1); }
 
-  /* Readouts: measured by the app on every pass, shown as they are. */
-  .read { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: fit-content; min-width: 260px; gap: 0; margin-top: 24px; border-radius: 16px; position: relative; }
-  .read div { padding: 10px 13px 11px; border-left: 1px solid rgba(6,42,64,.10); min-width: 0; }
-  .read div:first-child { border-left: 0; }
-  .read span { display: block; font-size: 12px; font-stretch: 82%; font-weight: 600; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .read b { font-variant-numeric: tabular-nums; display: block; font-size: 18px; font-stretch: 112%; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .read b.live { color: var(--pink); }
-  .tools { display: flex; gap: 8px; margin-top: 12px; }
-  .tools button, .tools a { border-radius: 10px; padding: 7px 14px; font-size: 13px; font-weight: 700; text-decoration: none; transition: background .2s, transform .2s; }
-  .tools button:hover, .tools a:hover { background: var(--white); transform: translateY(-1px); }
+  /* Under the sheet: what the app measured on this pass, and the one tool. */
+  .under { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; min-height: 32px; }
+  .read { display: flex; gap: 24px; min-width: 0; }
+  .read div { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .read span { font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .read b { font-variant-numeric: tabular-nums; font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; }
+  .tools { display: flex; gap: 8px; }
+  .tools button, .sheet .acts button { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--paper); font-size: 13px; font-weight: 500; box-shadow: 0 0 0 1px var(--hair-2); transition: background-color .15s var(--ease); }
+  .tools button:hover, .sheet .acts button:hover { background: var(--raised); }
+  .tools button:active, .sheet .acts button:active { transform: scale(.98); }
 
   /* ================= right: what it says ================= */
-  .say { display: flex; flex-direction: column; min-width: 0; min-height: 0; margin: 14px 14px 14px 0; border-radius: 28px; overflow: hidden;
-    background: radial-gradient(70% 44% at 104% -4%, color-mix(in srgb, var(--sky) 17%, transparent), transparent 70%), radial-gradient(60% 40% at -6% 104%, rgba(229,107,174,.12), rgba(229,107,174,0) 70%), var(--white);
-    box-shadow: 0 0 0 1px rgba(255,255,255,.6), 0 40px 80px -36px rgba(6,70,105,.6); }
-  .bar { display: flex; align-items: center; gap: 16px; padding: 20px 34px 0; flex-wrap: wrap; }
-  .seg { display: inline-flex; border-bottom: 2px solid var(--line); }
-  .seg button { border: 0; background: none; padding: 6px 2px 9px; margin: 0 22px -2px 0; font-size: 16px; font-weight: 700; font-stretch: 105%; color: var(--faint); border-bottom: 2px solid transparent; display: inline-flex; align-items: center; gap: 8px; }
-  .seg button:last-child { margin-right: 0; }
-  .seg button.on { color: var(--ink); border-bottom-color: transparent; background: var(--blend) no-repeat 0 100% / 100% 3px; }
-  .seg .n { min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--pink-soft); color: var(--ink); font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; }
-  .pages { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--soft); }
-  .pages button { min-width: 28px; height: 28px; padding: 0 7px; border: 2px solid var(--sky-line); background: var(--white); color: var(--sky-deep); border-radius: 9px; font-weight: 700; font-size: 14px; }
-  .pages button.on { background: var(--pink-soft); border-color: var(--pink-soft); color: var(--ink); cursor: default; box-shadow: 0 8px 16px -8px rgba(229,107,174,.9); }
-  .ask { display: flex; align-items: center; gap: 8px; width: 100%; background: linear-gradient(100deg, var(--sky-pale), var(--pink-pale)); border-radius: 12px; padding: 8px 12px; font-size: 14px; font-weight: 600; }
-  .ask button { border: 0; border-radius: 4px; padding: 5px 12px; font-weight: 700; font-size: 13px; background: var(--ink); color: var(--white); }
+  .say { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--paper); border-left: 1px solid var(--hair); }
+  .bar { display: flex; align-items: center; column-gap: 24px; padding: 0 32px; min-height: 64px; border-bottom: 1px solid var(--hair); flex-wrap: wrap; }
+  .seg { display: flex; gap: 24px; }
+  .seg button { border: 0; background: none; padding: 0; height: 64px; font-size: 15px; font-weight: 500; color: var(--ink-3); display: inline-flex; align-items: center; gap: 8px; transition: color .15s var(--ease); }
+  .seg button:hover { color: var(--ink); }
+  .seg button.on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); }
+  .seg .n { font-size: 12px; font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .pages { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--ink-3); }
+  .pages button { min-width: 24px; height: 24px; padding: 0 4px; border: 0; background: none; color: var(--ink-2); border-radius: 6px; font-weight: 500; font-size: 12px; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 1px var(--hair-2); }
+  .pages button:first-of-type { margin-left: 4px; }
+  .pages button:hover { background: var(--raised); }
+  .pages button.on { background: var(--raised); color: var(--ink); cursor: default; }
+  .ask { display: flex; align-items: center; gap: 8px; width: 100%; background: var(--raised); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; line-height: 20px; color: var(--ink-2); }
+  .ask button { height: 28px; border: 0; border-radius: 6px; padding: 0 12px; font-weight: 500; font-size: 13px; background: var(--ink); color: #fff; flex: none; }
   .ask button.no { background: transparent; color: var(--ink); }
-  .clock { margin-left: auto; display: flex; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 600; color: var(--soft); }
-  .clock b { font-variant-numeric: tabular-nums; color: var(--ink); font-size: 18px; font-stretch: 112%; font-weight: 700; }
+  .clock { margin-left: auto; display: flex; align-items: baseline; gap: 8px; font-size: 12px; color: var(--ink-3); }
+  .clock b { font-variant-numeric: tabular-nums; color: var(--ink); font-size: 14px; font-weight: 500; }
 
-  .pane { flex: 1; min-height: 0; overflow-y: auto; padding: 24px 34px 26px; scrollbar-width: thin; scrollbar-color: var(--sky-line) transparent; }
-  .label { margin: 0 0 12px; font-size: 13px; font-weight: 700; color: var(--soft); display: flex; align-items: center; gap: 10px; }
-  .label::after { content: ""; flex: 1; height: 1px; background: var(--line); order: 1; }
-  .label .count { font-weight: 600; color: var(--faint); margin-left: -4px; }
+  .pane { flex: 1; min-height: 0; overflow-y: auto; padding: 24px 32px; scrollbar-width: thin; scrollbar-color: var(--hair-2) transparent; }
+  .label { margin: 0 0 12px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--ink-3); display: flex; align-items: center; gap: 8px; }
+  .label::after { content: ""; flex: 1; height: 1px; background: var(--hair); order: 1; }
+  .label .count { font-weight: 400; }
   /* The newest answer has its own heading. "Reading your mark" sits at the end of that line, in a
      place kept free for it, so nothing below moves when a read starts or ends. */
-  .nowhead { min-height: 36px; margin-bottom: 6px; }
-  .nowhead .reading { order: 2; margin: 0; }
+  .nowhead { min-height: 24px; }
+  .nowhead .reading { order: 2; }
+  .intro:not(.done) + .nowhead { margin-top: 16px; }
 
-  /* ---- first screen: the marks ---- */
-  /* The opening: the logo in the middle of the sheet, a little above dead center, and one faded line. */
-  .hello { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; min-height: calc(100vh - 250px); padding-bottom: 11vh;
-    font-size: clamp(22px, 2vw, 30px); font-weight: 500; letter-spacing: -0.015em; color: var(--faint); text-align: center; }
-  .hello > svg { width: 68px; height: 68px; flex: none; }
-  /* A slight lean, set as a skew: Archivo has no italic, and a browser's made-up one leans twice as far. */
-  .hello > span { display: inline-block; opacity: .55; transform: skewX(-8deg); }
+  /* ---- first screen ---- */
+  /* The opening: the logo in the middle of the sheet, a little above dead center, and one line. */
+  .hello { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: calc(100vh - 248px); padding-bottom: 12vh;
+    font-size: 20px; line-height: 28px; color: var(--ink-2); text-align: center; }
+  .hello > svg { width: 48px; height: 48px; flex: none; }
   /* hints: the mode's marks as small quiet pictures under the line (a trial; delete this block, the #hints div and the three lines marked "hints" in showRows) */
-  .hints { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
-  .hints button { all: unset; cursor: pointer; border-radius: 9px; opacity: .62; transition: opacity .2s ease, transform .2s ease; }
-  .hints button:hover, .hints button:focus-visible { opacity: 1; transform: translateY(-2px); }
-  .hints button:focus-visible { outline: 2px solid var(--sky-deep); outline-offset: 2px; }
-  .hints svg { display: block; width: 54px; height: 32px; border-radius: 9px; background: linear-gradient(120deg, var(--sky-pale), #F3EAF6 130%); }
-  /* Parts of the first screen fold away smoothly: the headline when a read starts, the list of marks
-     when the first answer arrives. (A grid row animating from 1fr to 0fr is a height animation.) */
-  .fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .6s cubic-bezier(.3,.7,.2,1), opacity .4s ease, transform .6s cubic-bezier(.3,.7,.2,1); }
-  .fold > div { min-height: 0; overflow: hidden; }
-  .fold.gone { grid-template-rows: 0fr; opacity: 0; transform: translateY(-14px); pointer-events: none; }
+  .hints { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+  .hints button { all: unset; cursor: pointer; border-radius: 6px; opacity: .75; transition: opacity .15s var(--ease); }
+  .hints button:hover, .hints button:focus-visible { opacity: 1; }
+  .hints button:focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; }
+  .hints svg { display: block; width: 56px; height: 32px; border-radius: 6px; background: var(--raised); }
+  /* The opening steps aside when a read starts. It fades; its height is not animated. */
+  .fold { transition: opacity .2s var(--ease), display .2s allow-discrete; }
+  .fold.gone { opacity: 0; display: none; }
   /* The answer is written out letter by letter; this is the pen. */
-  .caret { display: inline-block; width: .075em; height: .95em; margin-left: .05em; vertical-align: -.12em; border-radius: 1px; background: var(--pink); animation: blink .8s steps(1) infinite; }
+  .caret { display: inline-block; width: 1.5px; height: .95em; margin-left: 1px; vertical-align: -.12em; background: var(--pen); animation: blink .8s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
-  .marks { border-top: 0; background: var(--blend) no-repeat 0 0 / 100% 3px; padding-top: 3px; }
-  .markrow { display: grid; grid-template-columns: 82px minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: 0 18px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-  .markrow svg { width: 82px; height: 48px; display: block; background: linear-gradient(120deg, var(--sky-pale), #F3EAF6 130%); border-radius: 10px; }
-  .markrow b { font-size: 18px; font-stretch: 108%; font-weight: 700; letter-spacing: -0.01em; }
-  .markrow span { color: var(--soft); font-size: 15px; line-height: 1.4; }
+
+  /* ---- legend: one row per mark ---- */
+  .legendhead { margin: 0 0 16px; color: var(--ink-2); }
+  .marks { border-top: 1px solid var(--hair); }
+  .markrow { display: grid; grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: 0 16px; padding: 12px 0; border-bottom: 1px solid var(--hair); }
+  .markrow svg { width: 80px; height: 48px; display: block; background: var(--raised); border-radius: 8px; }
+  .markrow b { font-weight: 500; }
+  .markrow span { color: var(--ink-2); font-size: 14px; line-height: 20px; }
+  /* The little pictures: grey lines of print, the word in ink, the mark in pen. */
+  .art .ln { fill: #D5D7DB; } .art .wd { fill: var(--ink); }
+  .art .pen { fill: none; stroke: var(--pen); stroke-linecap: round; stroke-linejoin: round; }
+  .art .hit { fill: none; stroke: var(--ink-3); stroke-width: 1.5; }
 
   /* ---- reading right now ---- */
-  .reading { display: flex; width: fit-content; align-items: center; gap: 9px; padding: 6px 16px 6px 7px; background: var(--tag-fill); color: var(--white); border-radius: 999px; font-size: 14px; font-weight: 700; position: relative; overflow: hidden; box-shadow: 0 10px 20px -14px rgba(124,92,214,.7); }
-  .reading > * { position: relative; z-index: 1; }
-  .intro:not(.done) + .nowhead { margin-top: 18px; }
-  .reading:not(.hide) { animation: arrive .35s cubic-bezier(.2,.8,.2,1) both; }
-  .reading .dot { width: 24px; height: 24px; border-radius: 50%; background: var(--white); display: grid; place-items: center; flex: none; }
-  .reading svg { font-size: 15px; color: var(--pink); animation: turn 2.2s linear infinite; }
-  .reading::after { content: ""; position: absolute; inset: 0; z-index: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent); transform: translateX(-100%); animation: pass 1.5s linear infinite; }
-  @keyframes pass { to { transform: translateX(100%); } }
-  @keyframes turn { to { transform: rotate(360deg); } }
+  .reading { display: flex; width: fit-content; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--ink); }
+  .reading:not(.hide) { animation: arrive .3s var(--ease) both; }
 
   /* ---- the newest answer ---- */
-  .now { border: 2px solid transparent; border-radius: 20px; padding: 24px 28px 26px; margin-bottom: 30px; position: relative;
-    background: linear-gradient(var(--white), var(--white)) padding-box, linear-gradient(125deg, var(--sky) 0%, #A996DD 50%, var(--pink) 100%) border-box;
-    box-shadow: -22px 26px 50px -34px color-mix(in srgb, var(--sky) 95%, transparent), 22px 26px 50px -34px rgba(229,107,174,.85); }
-  .now.error { background: linear-gradient(var(--white), var(--white)) padding-box, linear-gradient(var(--bad), var(--bad)) border-box; box-shadow: none; }
-  .now.fresh { animation: arrive .4s cubic-bezier(.2,.8,.2,1) both; }
-  @keyframes arrive { from { opacity: 0; transform: translateY(12px); } }
+  .now { border: 1px solid var(--hair-2); border-radius: 16px; padding: 24px; margin-bottom: 32px; position: relative; }
+  .now.error { border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
+  .now.fresh { animation: arrive .4s var(--ease) both; }
+  @keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
   .meta { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; flex-wrap: wrap; }
-  /* One fill for the answer tags and the "Reading your mark" pills (his ask, Nov 22: the same color as the Summary tag). */
-  :root { --tag-fill: linear-gradient(105deg, var(--sky-deep) 0%, #7559A8 58%, var(--pink-deep) 100%); }
-  :root[data-mode="editor"] { --tag-fill: linear-gradient(105deg, #EE9A7E, var(--pink)); }
-  .tag { display: inline-flex; align-items: center; gap: 7px; background: var(--tag-fill); color: var(--white); border-radius: 999px; padding: 5px 14px 5px 11px; font-size: 14px; font-weight: 700; }
-  .tag svg { color: var(--white); font-size: 15px; }
-  .tag.error { background: var(--bad); }
-  .took { font-variant-numeric: tabular-nums; font-size: 13px; font-stretch: 90%; font-weight: 600; color: var(--soft); }
-  .took b { color: var(--ink); }
+  /* The mark the student drew, as a pen stroke, names the answer. The same pairing runs down the list of earlier answers. */
+  .tag { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; font-weight: 500; }
+  .tag svg { color: var(--pen); font-size: 18px; }
+  .tag.error, .tag.error svg { color: var(--bad); }
+  .took { font-variant-numeric: tabular-nums; font-size: 13px; line-height: 20px; color: var(--ink-3); }
+  .took b { font-weight: 400; }
   /* The answer and the picture of the mark stand side by side in two columns: the text keeps one
      left edge and one line length, whatever its length. Longer answers are set a step smaller. */
-  .now .body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 26px; align-items: start; }
-  .now .body.pic { grid-template-columns: minmax(0, 1fr) clamp(168px, 33%, 236px); }
-  .snip { margin: 4px 0 0; }
-  .snip img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: var(--white); border: 2px solid var(--sky-line); border-radius: 10px; }
-  .snip figcaption { margin-top: 5px; font-size: 12px; font-stretch: 85%; font-weight: 600; color: var(--sky-deep); }
-  .words { white-space: pre-line; font-size: clamp(23px, 2.15vw, 33px); font-weight: 500; line-height: 1.22; letter-spacing: -0.012em; margin: 0; text-wrap: pretty; }
-  .words mark { color: inherit; background: none; font-weight: 700; padding: 0; margin: 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-  .now.fresh .words mark { animation: swipe .7s .2s cubic-bezier(.3,.7,.2,1) both; }
-  @keyframes swipe { from { background-size: 0% 42%; } }
-  .words.mid { font-size: clamp(21px, 1.9vw, 29px); }
-  .words.long { font-size: clamp(19px, 1.65vw, 25px); line-height: 1.26; }
-  .words .term { display: block; font-size: 1.2em; font-weight: 800; font-stretch: 112%; letter-spacing: -0.03em; line-height: 1.05; margin-bottom: .3em; width: fit-content; color: var(--pink-deep); }
-  .words .term mark { background: none; }
-  .about { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft); display: flex; gap: 8px; }
-  .about b { color: var(--ink); font-weight: 700; flex: none; }
-  .now.error .words { font-size: 17px; line-height: 1.5; font-weight: 500; }
+  .now .body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 24px; align-items: start; }
+  .now .body.pic { grid-template-columns: minmax(0, 1fr) clamp(168px, 32%, 232px); }
+  /* The close-up of the mark, as a clipping from the page laid beside the answer. */
+  .snip { margin: 4px 4px 0 0; transform: rotate(1.5deg); }
+  .snip img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: var(--paper); border: 4px solid var(--paper); border-radius: 4px; box-shadow: 0 0 0 1px var(--hair), 0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.08); }
+  .snip figcaption { margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  /* What Glyph says is set in the book face. The first sentence leads in ink; the rest follows a step quieter. */
+  .words { white-space: pre-line; font-family: var(--book); font-size: clamp(22px, 2vw, 30px); font-weight: 400; line-height: 1.3; font-variant-numeric: lining-nums; margin: 0; text-wrap: pretty; }
+  .words:has(> mark) { color: var(--ink-2); }
+  .words mark { color: var(--ink); background: none; font-weight: 500; padding: 0; margin: 0; }
+  .words.mid { font-size: clamp(20px, 1.8vw, 26px); }
+  .words.long { font-size: clamp(18px, 1.6vw, 22px); line-height: 1.35; }
+  /* An answer about one word starts with the word, wearing the mark that was drawn on it. */
+  .words .term { display: block; width: fit-content; font-size: 1.25em; line-height: 1.2; margin-bottom: .4em; }
+  .words .term mark { display: inline-block; }
+  .now.define .term mark { padding-bottom: 6px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.6C22 1.4 40 4.8 61 3.1S100 1.6 119 3.4' fill='none' stroke='%23B92F75' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat 0 100% / 100% 6px; }
+  .now.find .term mark { padding: 0 8px; margin-left: 2px; border-radius: 3px; box-shadow: 0 0 0 1.5px var(--pen); }
+  .now.synonym .term mark { padding: 2px 16px; margin-left: 2px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--pen); }
+  .about { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 14px; line-height: 20px; color: var(--ink-2); display: flex; gap: 8px; }
+  .about b { color: var(--ink); font-weight: 500; flex: none; }
+  .now.error .words { font-family: var(--font); font-size: 15px; line-height: 22px; }
 
   /* ---- highlights waiting for the study guide ---- */
-  .shelf { margin-bottom: 26px; }
-  .group { display: grid; grid-template-columns: 6px minmax(96px, auto) 1fr; gap: 0 12px; align-items: center; border: 1px solid var(--line); background: rgba(252,255,255,.7); border-radius: 12px; padding: 9px 12px 9px 9px; margin-bottom: 8px; }
-  .group i { align-self: stretch; border-radius: 3px; min-height: 34px; }
-  .group .name { font-weight: 700; font-size: 14px; line-height: 1.25; }
-  .group .name small { display: block; font-weight: 500; font-size: 12px; color: var(--soft); }
-  .group .crops { display: flex; gap: 6px; overflow: hidden; justify-content: flex-end; }
-  .group .crops img { height: 32px; max-width: 100%; border-radius: 3px; display: block; }
+  .shelf { margin-bottom: 32px; }
+  .group { display: grid; grid-template-columns: 4px minmax(96px, auto) 1fr; gap: 0 12px; align-items: center; border-radius: 12px; padding: 12px 16px 12px 12px; margin-bottom: 8px; box-shadow: inset 0 0 0 1px var(--hair); }
+  .group i { align-self: stretch; border-radius: 2px; min-height: 32px; }
+  .group .name { font-weight: 500; font-size: 14px; line-height: 20px; }
+  .group .name small { display: block; font-weight: 400; font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .group .crops { display: flex; gap: 8px; overflow: hidden; justify-content: flex-end; }
+  .group .crops img { height: 32px; max-width: 100%; border-radius: 4px; display: block; }
 
   /* ---- earlier answers, newest first ---- */
   .past { list-style: none; margin: 0; padding: 0; }
-  .past li { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr) 78px; gap: 0 14px; padding: 0 0 20px; }
-  .past li::before { content: ""; position: absolute; left: 14px; top: 30px; bottom: 0; width: 2px; background: linear-gradient(var(--sky-line), var(--pink-soft)); opacity: .8; }
-  .past li:last-child { padding-bottom: 0; } .past li:last-child::before { display: none; }
-  .past .dot { width: 30px; height: 30px; border-radius: 9px; background: var(--sky-pale); display: grid; place-items: center; font-size: 15px; color: var(--sky-deep); }
-  .past .head { display: flex; align-items: baseline; gap: 10px; padding-top: 4px; }
-  .past .head b { font-size: 15px; }
-  .past .head span { font-size: 12px; color: var(--faint); font-weight: 600; }
-  .past p { margin: 3px 0 0; color: var(--soft); line-height: 1.5; max-width: 34em; }
-  .past .on { margin: 1px 0 0; font-size: 13px; font-weight: 600; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .past .thumb { grid-column: 3; width: 78px; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; border: 1px solid var(--sky-line); background: var(--white); margin-top: 4px; }
+  .past li { display: grid; grid-template-columns: 18px minmax(0, 1fr) 72px; gap: 0 12px; padding: 0 0 20px; }
+  .past li:last-child { padding-bottom: 0; }
+  .past .dot { height: 22px; display: grid; place-items: center; font-size: 18px; color: var(--pen); }
+  .past .head { display: flex; align-items: baseline; gap: 8px; }
+  .past .head b { font-weight: 500; }
+  .past .head span { font-size: 12px; color: var(--ink-3); }
+  .past p { margin: 4px 0 0; color: var(--ink-2); max-width: 34em; }
+  .past .on { font-size: 13px; line-height: 20px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .past .thumb { grid-column: 3; width: 72px; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 6px; background: var(--paper); margin-top: 4px; box-shadow: 0 0 0 1px var(--hair); }
   /* Answers from another sheet start under that sheet's number. */
-  .past li.pg { display: flex; align-items: center; gap: 8px; padding: 2px 0 14px; font-size: 12px; font-weight: 700; color: var(--soft); }
-  .past li.pg::before { display: none; }
-  .past li.pg b { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 7px; border: 2px solid var(--sky-line); background: var(--white); color: var(--sky-deep); font-size: 12px; line-height: 18px; text-align: center; }
-  .past li:has(+ li.pg)::before { display: none; }
-  .past li.error .dot { color: var(--bad); background: #FBE9E7; }
+  .past li.pg { display: flex; align-items: baseline; gap: 4px; padding: 0 0 12px; font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .past li.pg b { font-weight: 500; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .past li.error .dot { color: var(--bad); }
 
-  /* ---- study guide ---- */
-  .sheet { border: 2px solid transparent; border-radius: 20px; padding: 34px 40px 38px; position: relative;
-    background: linear-gradient(var(--white), var(--white)) padding-box, linear-gradient(125deg, var(--sky) 0%, #A996DD 50%, var(--pink) 100%) border-box; }
-  .sheet .acts { position: absolute; right: 22px; top: 22px; display: flex; gap: 6px; }
-  .sheet .acts button { border: 2px solid var(--ink); background: var(--white); border-radius: 9px; padding: 4px 11px; font-size: 13px; font-weight: 700; }
-  .sheet .acts button:hover { background: var(--ink); color: var(--white); }
-  #guideText h1 { font-size: 44px; font-weight: 800; font-stretch: 118%; letter-spacing: -0.04em; line-height: 1; margin: 0 0 8px; }
-  #guideText h1 + p { color: var(--soft); margin: 0 0 6px; }
-  #guideText h2 { display: flex; align-items: center; gap: 10px; font-size: 19px; font-stretch: 108%; margin: 30px 0 8px; padding-bottom: 9px; background: var(--blend) no-repeat 0 100% / 100% 2px; }
-  #guideText h2 i { width: 12px; height: 20px; border-radius: 3px; flex: none; }
-  #guideText h3 { display: flex; align-items: center; gap: 10px; font-size: 15px; margin: 16px 0 4px; }
-  #guideText h3 i { width: 10px; height: 17px; border-radius: 3px; flex: none; }
+  /* ---- study guide: a typeset sheet ---- */
+  .sheet { border: 1px solid var(--hair-2); border-radius: 16px; padding: 32px 40px 40px; position: relative; }
+  .sheet .acts { position: absolute; right: 16px; top: 16px; display: flex; gap: 8px; }
+  #guideText h1 { font-family: var(--book); font-size: 32px; font-weight: 500; line-height: 36px; margin: 0 0 8px; }
+  #guideText h1 + p { color: var(--ink-2); margin: 0 0 8px; }
+  #guideText h2 { display: flex; align-items: center; gap: 8px; font-family: var(--book); font-size: 20px; line-height: 28px; font-weight: 500; margin: 32px 0 8px; padding-bottom: 8px; border-bottom: 1px solid var(--hair); }
+  #guideText h2 i { width: 12px; height: 20px; border-radius: 2px; flex: none; }
+  #guideText h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; margin: 16px 0 4px; }
+  #guideText h3 i { width: 8px; height: 16px; border-radius: 2px; flex: none; }
   #guideText ul { margin: 0; padding: 0; list-style: none; }
-  #guideText li { position: relative; padding: 5px 0 5px 18px; font-size: 16px; line-height: 1.5; max-width: 36em; }
-  #guideText li::before { content: ""; position: absolute; left: 2px; top: .95em; width: 7px; height: 2px; background: var(--pink); }
-  #guideText p { margin: 4px 0; color: var(--soft); }
-  .blank h3 { text-wrap: balance; font-size: clamp(32px, 3.4vw, 48px); font-weight: 800; font-stretch: 118%; letter-spacing: -0.04em; line-height: 1; margin: 12px 0 14px; }
-  .blank p { margin: 0 0 22px; font-size: 16px; color: var(--soft); max-width: 30em; }
+  #guideText li { position: relative; padding: 4px 0 4px 20px; font-size: 16px; line-height: 24px; max-width: 36em; }
+  #guideText li::before { content: ""; position: absolute; left: 0; top: 16px; width: 8px; height: 1.5px; background: var(--ink-3); }
+  #guideText p { margin: 4px 0; color: var(--ink-2); }
+  .blank h3 { text-wrap: balance; font-family: var(--book); font-size: clamp(28px, 2.6vw, 36px); font-weight: 500; line-height: 1.15; margin: 16px 0 12px; }
+  .blank p { margin: 0 0 24px; font-size: 16px; line-height: 24px; color: var(--ink-2); max-width: 30em; }
 
   /* ---- bottom bar ---- */
-  .foot { display: flex; align-items: center; gap: 14px; padding: 12px 34px 18px; border-top: 1px solid var(--line); }
-  .legendhead { margin: 4px 0 18px; font-size: 17px; color: var(--soft); }
-  .btn { flex: none; background: var(--pink-soft); color: var(--ink); border: 0; border-radius: 12px; padding: 11px 20px; font-weight: 700; font-size: 15px; box-shadow: 0 10px 20px -14px rgba(229,107,174,.9); transition: transform .2s, box-shadow .2s, filter .2s; }
-  .btn:hover { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 18px 30px -14px rgba(229,107,174,1); }
+  .foot { display: flex; align-items: center; gap: 16px; padding: 16px 32px; border-top: 1px solid var(--hair); }
+  .btn { flex: none; height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 500; font-size: 14px; transition: background-color .15s var(--ease), transform .15s var(--ease); }
+  .btn:hover { background: #2B3038; }
+  .btn:active { transform: scale(.98); }
   .btn:disabled { opacity: .6; cursor: default; }
+  .btn.quiet { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hair-2); }
+  .btn.quiet:hover { background: var(--raised); }
   .foot .btn { margin-left: auto; }
   .c-yellow { background: var(--yellow); } .c-green { background: var(--green); } .c-blue { background: var(--blue); } .c-pink { background: var(--hl-pink); }
 
-  @media (max-width: 620px) { .now .body.pic { grid-template-columns: minmax(0, 1fr); } .now .snip { max-width: 240px; margin-top: 14px; } }
+  @media (max-width: 620px) { .now .body.pic { grid-template-columns: minmax(0, 1fr); } .now .snip { max-width: 240px; margin-top: 16px; } }
   @media (max-width: 900px) {
     .app { grid-template-columns: 1fr; height: auto; }
-    .eye { height: 78vh; } .say { min-height: 80vh; margin: 0 10px 10px; } .bar, .pane, .foot { padding-left: 18px; padding-right: 18px; }
-    .markrow { grid-template-columns: 82px 1fr; } .markrow span { grid-column: 2; }
+    .eye { height: 78vh; } .say { min-height: 80vh; border-left: 0; border-top: 1px solid var(--hair); } .bar, .pane, .foot { padding-left: 16px; padding-right: 16px; }
+    .markrow { grid-template-columns: 80px 1fr; } .markrow span { grid-column: 2; }
   }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .stage.scanning .sweep { opacity: 0; } }
-  @media print { .eye, .bar, .foot, .acts, .app::before, .app::after { display: none !important; } body, .app, .say { background: #fff; box-shadow: none; margin: 0; } .app { display: block; height: auto; overflow: visible; } .sheet { border: 0; background: #fff; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .stage.scanning .sweep, .stage.taking .sweep { opacity: 0; } }
+  @media print { .eye, .bar, .foot, .acts, .app::after { display: none !important; } body, .app, .say { background: #fff; border: 0; margin: 0; } .app { display: block; height: auto; overflow: visible; } .sheet { border: 0; padding: 0; } }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <symbol id="g-spark" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></g></symbol>
-    <symbol id="g-underline" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v7a5 5 0 0 0 10 0V4"/><path d="M4 20.5h16"/></g></symbol>
-    <symbol id="g-ask" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.4a2.8 2.8 0 1 1 4.2 2.4c-.9.6-1.5 1.1-1.5 2.2"/><path d="M12 17.2v.1"/></g></symbol>
-    <symbol id="g-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 13l5 5L19.5 6.5"/></g></symbol>
-    <symbol id="g-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9.2"/><circle cx="12" cy="12" r="3.4"/></g></symbol>
-    <symbol id="g-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="18" height="11" rx="1.5"/><path d="M8 12h8"/></g></symbol>
-    <symbol id="g-circle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><ellipse cx="12" cy="12" rx="9.5" ry="6.2"/><path d="M8.5 12h7"/></g></symbol>
-    <symbol id="g-margin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M5 4v16" stroke-width="2.4"/><path d="M10 7h10M10 12h10M10 17h7" stroke-width="2"/></g></symbol>
-    <symbol id="g-nudge" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></g></symbol>
-    <symbol id="g-error" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 4v10M12 19v.1"/></g></symbol>
-    <symbol id="g-pen" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19z"/></g></symbol>
+    <symbol id="g-spark" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12.2 3.4c-.3 5.6-.1 11.4.1 17.2M3.5 12.3c5.6-.5 11.3-.4 17-.1M6 5.8c3.8 4.2 7.9 8.3 12.2 12.3M18.3 5.5c-4 4.4-8.2 8.6-12.6 12.7"/></g></symbol>
+    <symbol id="g-underline" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 4.2c-.2 2.4-.3 4.8 0 7 .5 3 2.4 4.6 4.9 4.6s4.4-1.7 4.8-4.7c.3-2.3.1-4.6 0-6.9"/><path d="M4.2 20.6c5.2-.5 10.5-.4 15.7-.2"/></g></symbol>
+    <symbol id="g-ask" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.6 2.7c-5.6-.9-10.7 3.1-11 8.7-.3 5.3 3.8 9.9 9.2 10.0 5.4.1 9.7-4 9.7-9.3 0-4.3-2.7-7.9-6.6-9.1"/><path d="M9.4 9.5c.2-1.6 1.3-2.6 2.8-2.6 1.6 0 2.8 1.1 2.8 2.6 0 1.2-.7 1.9-1.5 2.5-.8.6-1.4 1.1-1.4 2.3"/><path d="M12.1 17.3v.1"/></g></symbol>
+    <symbol id="g-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 13.2c1.7 1.5 3.2 3.2 4.6 5 2.6-4.6 6-8.6 10.2-11.9"/></g></symbol>
+    <symbol id="g-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13.6 2.9c-5.5-.9-10.5 3-10.8 8.5-.3 5.2 3.7 9.7 9 9.8 5.3.1 9.5-3.9 9.5-9.1 0-4.2-2.6-7.7-6.4-8.9"/><path d="M12.6 8.7c-2-.3-3.8 1.1-3.9 3.1-.1 1.9 1.4 3.5 3.3 3.5s3.4-1.5 3.4-3.4c0-1.3-.7-2.4-1.8-3"/></g></symbol>
+    <symbol id="g-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.4 7c5.8-.4 11.5-.4 17.3-.1.3 3.4.3 6.8 0 10.2-5.8.4-11.6.4-17.4.1-.3-3.5-.2-7 .2-10.4"/><path d="M8 12.1c2.7-.1 5.3-.1 8 0"/></g></symbol>
+    <symbol id="g-circle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 6c-5.8-.8-11.2 1.7-11.5 5.6-.3 3.7 4 6.5 9.4 6.6 5.5.1 9.7-2.6 9.7-6.3 0-2.9-2.7-5.2-6.5-5.9"/><path d="M8.5 12.1c2.3-.1 4.7-.1 7 0"/></g></symbol>
+    <symbol id="g-margin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5.1 3.8c.4 5.4-.3 10.9.1 16.4"/><path d="M10 7h10M10 12h10M10 17h7" stroke-opacity=".55"/></g></symbol>
+    <symbol id="g-nudge" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></g></symbol>
+    <symbol id="g-error" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v10M12 19v.1"/></g></symbol>
   </defs>
 </svg>
 
 <div class="app">
-  <div class="msweep" id="msweep" aria-hidden="true"></div>
   <!-- ============ left ============ -->
   <section class="eye" aria-label="What __NAME__ sees">
     <div class="brand">
-      <span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke-width="4.2" stroke-linecap="round"><path d="M24.6 9.6A10.6 10.6 0 1 0 26.6 16" stroke="#062A40"/><path d="M26.6 16H17.4" stroke="#E56BAE"/></g></svg></span>
+      <span class="logo"><svg class="gmark" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke-width="4.2" stroke-linecap="round"><path class="ring" d="M24.6 9.6A10.6 10.6 0 1 0 26.6 16"/><path class="bar" d="M26.6 16H17.4"/></g></svg></span>
       <span class="word">__NAME__</span>
-      <div class="modes glass hide" id="modes" role="group" aria-label="Mode: which marks are in use"><span class="thumb"></span></div>
-      <div class="state glass wait" id="state"><span class="lamp"></span><span id="stateText">Connecting</span></div>
+      <div class="modes hide" id="modes" role="group" aria-label="Mode: which marks are in use"><span class="thumb"></span></div>
+      <div class="state wait" id="state"><span class="lamp"></span><span id="stateText">Connecting</span></div>
     </div>
     <div class="seeing">
       <div class="switch" role="group" aria-label="Which picture is large">
@@ -379,12 +327,14 @@
       <div class="note hide" id="note"></div>
       <button class="pip" id="pip" title="Swap the two pictures"><img id="pipImg" alt=""><span id="pipLabel">Camera</span></button>
     </div>
-    <div class="read glass" aria-label="Live measurements">
-      <div><span>Sheet</span><b id="rSheet">–</b></div>
-      <div><span>Page</span><b id="rPage" class="num">–</b></div>
-    </div>
-    <div class="tools">
-      <button id="rotate" class="glass" title="Turn the page if the text is sideways">Rotate</button>
+    <div class="under">
+      <div class="read" aria-label="Live measurements">
+        <div><span>Sheet</span><b id="rSheet">–</b></div>
+        <div><span>Page</span><b id="rPage" class="num">–</b></div>
+      </div>
+      <div class="tools">
+        <button id="rotate" title="Turn the page if the text is sideways">Rotate</button>
+      </div>
     </div>
   </section>
 
@@ -404,11 +354,11 @@
     <div class="pane" id="feed">
       <div class="intro" id="intro">
         <div class="fold" id="introTop"><div>
-        <div class="hello"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke-width="4.2" stroke-linecap="round"><path d="M24.6 9.6A10.6 10.6 0 1 0 26.6 16" stroke="#062A40"/><path d="M26.6 16H17.4" stroke="#E56BAE"/></g></svg><span>Start by drawing a glyph</span><div class="hints" id="hints"></div></div>
+        <div class="hello"><svg class="gmark" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke-width="4.2" stroke-linecap="round"><path class="ring" d="M24.6 9.6A10.6 10.6 0 1 0 26.6 16"/><path class="bar" d="M26.6 16H17.4"/></g></svg><span>Start by drawing a glyph</span><div class="hints" id="hints"></div></div>
         </div></div>
       </div>
       <div class="label nowhead hide" id="nowHead"><span id="nowWord">Latest answer</span>
-        <div class="reading hide" id="reading"><span class="dot"><svg class="g"><use href="#g-spark"/></svg></span><span>Reading your mark</span></div>
+        <div class="reading hide" id="reading"><span class="lamp"></span><span>Reading your mark</span></div>
       </div>
       <article class="now hide" id="now" aria-live="polite"></article>
       <section class="shelf hide" id="shelf"><h4 class="label"><span>Saved for your study guide</span><span class="count num" id="sCount"></span></h4><div id="groups"></div></section>
@@ -417,9 +367,9 @@
 
     <div class="pane hide" id="guide">
       <div class="blank" id="guideEmpty">
-        <h3>Your study guide writes itself.</h3>
+        <h3>Your study guide writes itself</h3>
         <p id="guideHint">Highlight as you read. When you finish, every highlight is sorted by color and page, with the words you looked up.</p>
-        <button class="btn" id="make2">Build it now</button>
+        <button class="btn quiet" id="make2">Build it now</button>
       </div>
       <div class="sheet hide" id="sheet">
         <div class="acts"><button id="copy">Copy</button><button id="print">Print</button></div>
@@ -493,7 +443,7 @@ function draw(s) {
     // What Glyph is tracking, where it lies on the desk: highlights, anything covering the sheet, the mark.
     const c = v.cam; if (!c) return;
     const at = q => q.map(([x, y]) => [x * W, y * H]), str = q => q.map(p => p.join(',')).join(' ');
-    (c.highlights || []).forEach(h => hud.append(svg('polygon', { class: 'hl', points: str(at(h.pts)), stroke: HL[h.color] || '#45667A' })));
+    (c.highlights || []).forEach(h => hud.append(svg('polygon', { class: 'hl', points: str(at(h.pts)), stroke: HL[h.color] || '#676C74' })));
     (c.covers || []).forEach(q => hud.append(svg('polygon', { class: 'cover', points: str(at(q)) })));
     (c.found || []).forEach(q => hud.append(svg('polygon', { class: 'found', points: str(at(q)) })));
     if (c.box) {
@@ -505,7 +455,7 @@ function draw(s) {
         const word = state === 'reading' ? 'Reading' : 'Answered', tw = word.length * 7.2 + 14;
         const tx = Math.max(2, Math.min(x0 - 2, W - tw - 2)), ty = y0 > 30 ? y0 - 26 : y1 + 6;
         const tag = svg('g', { class: 'tag ' + state });
-        tag.append(svg('rect', { x: tx, y: ty, width: tw, height: 20, rx: 3 }));
+        tag.append(svg('rect', { x: tx, y: ty, width: tw, height: 20, rx: 4 }));
         const t = svg('text', { x: tx + 7, y: ty + 14.5 }); t.textContent = word; tag.append(t); hud.append(tag);
       }
     }
@@ -518,7 +468,7 @@ function draw(s) {
   locked = has;
   brackets(frame, 9, 9, W - 9, H - 9, 26, 'corner' + (has ? '' : ' loose')); hud.append(frame);
   (v.highlights || []).forEach(h => { const [x0, y0, x1, y1] = px(h.box);
-    hud.append(svg('rect', { class: 'hl', x: x0 - 3, y: y0 - 3, width: x1 - x0 + 6, height: y1 - y0 + 6, rx: 3, stroke: HL[h.color] || '#45667A' })); });
+    hud.append(svg('rect', { class: 'hl', x: x0 - 3, y: y0 - 3, width: x1 - x0 + 6, height: y1 - y0 + 6, rx: 3, stroke: HL[h.color] || '#676C74' })); });
   (v.covers || []).forEach(b => { const [x0, y0, x1, y1] = px(b);
     hud.append(svg('rect', { class: 'cover', x: x0, y: y0, width: x1 - x0, height: y1 - y0 })); });
   // Where a boxed word was found. They come in one by one the first time; after that they just stand.
@@ -535,7 +485,7 @@ function draw(s) {
       const word = state === 'reading' ? 'Reading' : 'Answered', tw = word.length * 7.2 + 14;
       const tx = Math.max(2, Math.min(x0 - 2, W - tw - 2)), ty = y0 > 30 ? y0 - 26 : y1 + 6;
       const tag = svg('g', { class: 'tag ' + state });
-      tag.append(svg('rect', { x: tx, y: ty, width: tw, height: 20, rx: 3 }));
+      tag.append(svg('rect', { x: tx, y: ty, width: tw, height: 20, rx: 4 }));
       const t = svg('text', { x: tx + 7, y: ty + 14.5 }); t.textContent = word; tag.append(t); hud.append(tag);
     }
   }
@@ -549,7 +499,7 @@ function showStatus(s) {
   // A read of the whole sheet (the first look at a new one) is Glyph taking the page in. It is not
   // a mark being read: no pink, and the opening screen stays.
   const taking = !!s.busy && s.reading === 'page', marking = !!s.busy && !taking;
-  $('state').className = 'state glass ' + (marking ? 'busy' : (watching || taking) ? '' : 'wait');
+  $('state').className = 'state ' + (marking ? 'busy' : (watching || taking) ? '' : 'wait');
   $('stateText').textContent = marking ? 'Reading your mark' : taking ? 'Taking in the page' : s.text;
   $('stage').classList.toggle('scanning', marking && big === 'page');
   $('stage').classList.toggle('taking', taking && big === 'page');
@@ -564,7 +514,7 @@ function showStatus(s) {
   $('rPage').textContent = s.page_no ? s.page_no + ' of ' + Math.max(pages.length, 1) : '–';
   const notes = [];
   if (v.phase && v.phase !== 'none' && !s.page_found) notes.push('No sheet outline found, so the whole picture is being read. A darker desk helps.');
-  if (s.mode === 'mock') notes.push('Practice answers: Gemini is not being asked.');
+  if (s.mode === 'mock') notes.push('Practice answers, Gemini is not being asked');
   $('note').textContent = notes.join(' ');
   $('note').classList.toggle('hide', !notes.length);
   showPages(pages, s.page_no);
@@ -572,47 +522,26 @@ function showStatus(s) {
   draw(s);
 }
 
-/* ---------- student or editor ---------- */
-const GLYPHS = '*_?[]()|/+=<>';
-/* The new word is worked out letter by letter, from left to right, out of the marks themselves. */
-function decode(node, text, ms) {
-  if (!node) return;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { node.textContent = text; return; }
-  const t0 = performance.now(), my = (node._decode = (node._decode || 0) + 1);
-  const step = now => {
-    if (node._decode !== my) return;
-    const done = Math.min(1, (now - t0) / ms), fixed = Math.floor(done * text.length);
-    let out = text.slice(0, fixed);
-    for (let i = fixed; i < text.length; i++) out += text[i] === ' ' ? ' ' : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-    node.textContent = out;
-    if (done < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
+/* ---------- the mode: STEM or Humanities ---------- */
 function showModes(list, now) {
   const box = $('modes');
   if (JSON.stringify(list) !== JSON.stringify(modeList)) {      // build the control once
     modeList = list; box.querySelectorAll('button').forEach(b => b.remove());
     box.classList.toggle('hide', list.length < 2); box.style.setProperty('--n', Math.max(1, list.length));
     list.forEach(m => { const b = el('button', '', m.label); b.dataset.mode = m.id; b.title = m.about; b.onclick = () => chooseMode(m.id); box.append(b); });
-    // Fix each button's width once: the name being worked out letter by letter used to resize the pill (it shook).
+    // Both buttons take the width of the wider one, so the thumb covers either exactly.
     requestAnimationFrame(() => { const w = Math.max(...[...box.querySelectorAll('button')].map(b => b.offsetWidth)); box.querySelectorAll('button').forEach(b => { b.style.width = w + 'px'; }); });
   }
   if (now === mode || performance.now() < modeBusy) return;      // a click is still on its way to the app
   const first = mode === null; markMode(now, !first);
   if (first) requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('ready')));   // no slide on arrival
 }
-/* Everything that moves when the mode changes, in one go: the thumb slides, the line crosses, the
-   sheet's corners lock on again, and the new mode's name is worked out. */
+/* When the mode changes: the thumb slides, the desk changes shade, and the sheet's corners lock on again. */
 function markMode(id, moving) {
-  const was = modeList.findIndex(m => m.id === mode), i = Math.max(0, modeList.findIndex(m => m.id === id)), box = $('modes');
+  const i = Math.max(0, modeList.findIndex(m => m.id === id)), box = $('modes');
   mode = id; box.style.setProperty('--i', i); document.documentElement.dataset.mode = id;
   box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === id)));
-  document.documentElement.style.setProperty('--dir', i >= was ? 1 : -1);
   if (!moving) return;
-  const line = $('msweep'); line.className = 'msweep'; void line.offsetWidth; line.className = 'msweep ' + (i >= was ? 'fwd' : 'back');
-  // (The name used to be worked out letter by letter from mark characters; on his screen it read as glitching, Nov 22.)
-  box.querySelectorAll('button').forEach(b => { const m = modeList.find(x => x.id === b.dataset.mode); if (m) { b._decode = (b._decode || 0) + 1; b.textContent = m.label; } });
   locked = false; shown = ''; if (last) draw(last);
 }
 async function chooseMode(id) {
@@ -643,7 +572,7 @@ function showPages(pages, cur) {
 }
 function askSame(n, cur) {
   const a = $('ask'); a.textContent = ''; a.classList.remove('hide');
-  if (!cur) { a.append('Put a sheet under the camera first.'); return; }
+  if (!cur) { a.append('Put a sheet under the camera first'); return; }
   const yes = el('button', '', 'Yes, same sheet'), no = el('button', 'no', 'No');
   yes.onclick = async () => { a.classList.add('hide'); await fetch('/api/page', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ same_as: n }) }); };
   no.onclick = () => a.classList.add('hide');
@@ -651,20 +580,20 @@ function askSame(n, cur) {
 }
 
 /* ---------- the marks of the mode that is on: the list on the first screen, the keys along the bottom ---------- */
-const BARS = '<g fill="#BDE3F2"><rect x="8" y="14" width="42" height="5" rx="2.5"/><rect x="8" y="25" width="50" height="5" rx="2.5"/><rect x="8" y="36" width="34" height="5" rx="2.5"/></g>';
-const WORD = '<g fill="#BDE3F2"><rect x="8" y="14" width="70" height="5" rx="2.5"/><rect x="8" y="26" width="20" height="5" rx="2.5"/><rect x="62" y="26" width="20" height="5" rx="2.5"/><rect x="8" y="40" width="52" height="5" rx="2.5"/></g><rect x="32" y="26" width="26" height="5" rx="2.5" fill="#062A40"/>';
-const PINK = 'fill="none" stroke="#E56BAE" stroke-linecap="round" stroke-linejoin="round"';
+const BARS = '<g class="ln"><rect x="8" y="14" width="42" height="5" rx="2.5"/><rect x="8" y="25" width="50" height="5" rx="2.5"/><rect x="8" y="36" width="34" height="5" rx="2.5"/></g>';
+const WORD = '<g class="ln"><rect x="8" y="14" width="70" height="5" rx="2.5"/><rect x="8" y="26" width="20" height="5" rx="2.5"/><rect x="62" y="26" width="20" height="5" rx="2.5"/><rect x="8" y="40" width="52" height="5" rx="2.5"/></g><rect class="wd" x="32" y="26" width="26" height="5" rx="2.5"/>';
+const PEN = 'class="pen" stroke-width="2"';
 const MARK = {   // action -> how its row reads, and the little picture of the mark
-  hint: ['A spark', 'One hint for the problem next to it. Never the answer.', BARS + `<g ${PINK} stroke-width="2.6" transform="translate(73 27)"><path d="M0-10V10M-10 0H10M-7-7L7 7M7-7L-7 7"/></g>`],
-  answer: ['A check mark', 'The worked answer to the problem next to it, step by step.', BARS + `<path d="M62 30l6 7 13-17" ${PINK} stroke-width="2.6"/>`],
-  check: ['A box round your answer', 'Checks it. Right or not yet, and which step to look at again.', '<g fill="#BDE3F2"><rect x="8" y="12" width="52" height="5" rx="2.5"/><rect x="8" y="22" width="40" height="5" rx="2.5"/></g><rect x="14" y="36.5" width="36" height="5" rx="2.5" fill="#062A40"/>' + `<rect x="8.5" y="31.5" width="47" height="15" rx="2" ${PINK} stroke-width="2.4"/>`],
-  practice: ['A target', 'One new problem like the one next to it.', BARS + `<g ${PINK} stroke-width="2.4"><circle cx="72" cy="27" r="11.5"/><circle cx="72" cy="27" r="4"/></g>`],
-  define: ['An underline', 'What the word means on this page.', WORD + `<path d="M31 35c8-2 18 1 28-1" ${PINK} stroke-width="2.6"/>`],
-  find: ['A box', 'Every other place the word appears, outlined on the page.', WORD + `<rect x="27.5" y="20.5" width="35" height="16" rx="2" ${PINK} stroke-width="2.4"/><g fill="none" stroke="#0B7FB0" stroke-width="1.6"><rect x="5.5" y="11.5" width="20" height="10" rx="2"/><rect x="38.5" y="37.5" width="24" height="10" rx="2"/></g>`],
-  synonym: ['A circle', 'Words that could take its place.', WORD + `<ellipse cx="45" cy="28.5" rx="19" ry="9.5" ${PINK} stroke-width="2.4"/>`],
-  summarize: ['A line down the margin', 'The passage beside it, in two or three sentences.', '<g fill="#BDE3F2"><rect x="24" y="10" width="58" height="5" rx="2.5"/><rect x="24" y="20" width="52" height="5" rx="2.5"/><rect x="24" y="30" width="60" height="5" rx="2.5"/><rect x="24" y="40" width="40" height="5" rx="2.5"/></g>' + `<path d="M13 9c1 12-1 24 0 37" ${PINK} stroke-width="2.8"/>`],
-  explain: ['A circled question mark', 'The passage next to it, in plain words.', '<g fill="#BDE3F2"><rect x="8" y="14" width="40" height="5" rx="2.5"/><rect x="8" y="25" width="46" height="5" rx="2.5"/><rect x="8" y="36" width="30" height="5" rx="2.5"/></g>' + `<g ${PINK} stroke-width="2.4"><circle cx="72" cy="27" r="12"/><path d="M68.5 23.5a3.6 3.6 0 1 1 5.4 3.1c-1.2.8-1.9 1.4-1.9 2.8M72 33.6v.1"/></g>`],
-  highlight: ['A highlight', 'Saved by color for your study guide. Costs no request.', '<rect x="6" y="11" width="80" height="12" rx="2" fill="#FFE234"/><rect x="6" y="31" width="56" height="12" rx="2" fill="#5ED67E"/><g fill="#062A40" opacity=".55"><rect x="10" y="14.5" width="70" height="5" rx="2.5"/><rect x="10" y="34.5" width="46" height="5" rx="2.5"/></g>'],
+  hint: ['A spark', 'One hint for the problem next to it. Never the answer.', BARS + `<g ${PEN} transform="translate(73 27)"><path d="M.2-10c-.3 6.6-.1 13.3.1 20M-10 .3c6.6-.5 13.3-.4 20-.1M-7-7.2c4.5 4.8 9.2 9.5 14.2 14.2M7.3-7.3c-4.6 5-9.5 9.8-14.6 14.6"/></g>`],
+  answer: ['A check mark', 'The worked answer to the problem next to it, step by step', BARS + `<path d="M62 29.6c2.1 2.1 4.1 4.4 5.9 6.9 3.5-6.2 7.8-11.6 13.1-16.2" ${PEN}/>`],
+  check: ['A box round your answer', 'Checks it. Right or not yet, and which step to look at again.', '<g class="ln"><rect x="8" y="12" width="52" height="5" rx="2.5"/><rect x="8" y="22" width="40" height="5" rx="2.5"/></g><rect class="wd" x="14" y="36.5" width="36" height="5" rx="2.5"/>' + `<path d="M8.6 31.8c15.6-.6 31.2-.6 46.9-.1.4 4.8.4 9.6 0 14.4-15.7.6-31.4.6-47.1.1-.4-4.9-.3-9.8.3-14.6" ${PEN}/>`],
+  practice: ['A target', 'One new problem like the one next to it', BARS + `<g ${PEN}><path d="M73.9 15.6c-6.8-1.1-13 3.7-13.4 10.6-.4 6.5 4.6 12.1 11.2 12.2 6.6.1 11.8-4.9 11.8-11.3 0-5.2-3.2-9.6-8-11.1"/><path d="M72.7 22.9c-2.4-.4-4.6 1.3-4.7 3.7-.1 2.3 1.7 4.2 4 4.2s4.1-1.8 4.1-4.1c0-1.6-.8-2.9-2.2-3.6"/></g>`],
+  define: ['An underline', 'What the word means on this page', WORD + `<path d="M31 35c8-2 18 1 28-1" ${PEN}/>`],
+  find: ['A box', 'Every other place the word appears, outlined on the page', WORD + `<path d="M27.6 20.9c11.6-.6 23.2-.6 34.9-.1.4 5.1.4 10.2 0 15.3-11.7.6-23.4.6-35.1.1-.4-5.2-.3-10.3.3-15.5" ${PEN}/><g class="hit"><rect x="5.5" y="11.5" width="20" height="10" rx="2"/><rect x="38.5" y="37.5" width="24" height="10" rx="2"/></g>`],
+  synonym: ['A circle', 'Words that could take its place', WORD + `<path d="M48.3 19.3c-11.2-1.2-21.7 2.5-22.2 8.8-.5 5.8 7.7 10.2 18.2 10.3 10.6.1 18.7-4 18.7-9.8 0-4.5-5.2-8.1-12.5-9.2" ${PEN}/>`],
+  summarize: ['A line down the margin', 'The passage beside it, in two or three sentences', '<g class="ln"><rect x="24" y="10" width="58" height="5" rx="2.5"/><rect x="24" y="20" width="52" height="5" rx="2.5"/><rect x="24" y="30" width="60" height="5" rx="2.5"/><rect x="24" y="40" width="40" height="5" rx="2.5"/></g>' + `<path d="M13 9c1 12-1 24 0 37" ${PEN}/>`],
+  explain: ['A circled question mark', 'The passage next to it, in plain words', '<g class="ln"><rect x="8" y="14" width="40" height="5" rx="2.5"/><rect x="8" y="25" width="46" height="5" rx="2.5"/><rect x="8" y="36" width="30" height="5" rx="2.5"/></g>' + `<g ${PEN}><path d="M74 15.2c-7.1-1.2-13.6 3.9-14 11-.4 6.8 4.8 12.6 11.7 12.7 6.9.1 12.3-5.1 12.3-11.8 0-5.4-3.4-10-8.4-11.6"/><path d="M68.5 23.5a3.6 3.6 0 1 1 5.4 3.1c-1.2.8-1.9 1.4-1.9 2.8M72 33.6v.1"/></g>`],
+  highlight: ['A highlight', 'Saved by color for your study guide. Costs no request.', '<rect x="6" y="11" width="80" height="12" rx="2" fill="#FFE234"/><rect x="6" y="31" width="56" height="12" rx="2" fill="#5ED67E"/><g class="wd" opacity=".55"><rect x="10" y="14.5" width="70" height="5" rx="2.5"/><rect x="10" y="34.5" width="46" height="5" rx="2.5"/></g>'],
 };
 const VERB = { hint: 'hint', explain: 'explanation', define: 'meaning', answer: 'the answer', check: 'checks your answer', practice: 'new problem', find: 'finds the word', synonym: 'synonyms', summarize: 'summary' };
 const SHORT = { explain: 'Circled ?' };   // names that are too long for the bottom line
@@ -683,7 +612,7 @@ function showRows(l, moving) {
   const hints = $('hints'); if (hints) hints.textContent = '';   // hints
   (l.order || []).concat(Object.keys(l.highlight_colors || {}).length ? ['highlight'] : []).forEach(a => {
     const m = MARK[a]; if (!m) return;
-    const row = el('div', 'markrow'), art = svg('svg', { viewBox: '0 0 92 54', 'aria-hidden': 'true' });
+    const row = el('div', 'markrow'), art = svg('svg', { class: 'art', viewBox: '0 0 92 54', 'aria-hidden': 'true' });
     art.innerHTML = m[2]; row.append(art, el('b', '', m[0]), el('span', '', m[1])); box.append(row);
     if (hints) { const b = el('button'), small = art.cloneNode(true); b.type = 'button'; b.title = m[0] + ': ' + m[1]; b.setAttribute('aria-label', m[0] + '. Open the legend.'); b.onclick = () => tab('legend'); b.append(small); hints.append(b); }   // hints
   });
@@ -829,7 +758,7 @@ async function poll() {
     lastId = d.last_id;
     if (first && location.search === '?guide') build();  // /?guide opens straight on the study guide
   } catch (err) {
-    $('state').className = 'state glass bad'; $('stateText').textContent = 'Not running';
+    $('state').className = 'state bad'; $('stateText').textContent = 'Not running';
   }
   setTimeout(poll, 300);
 }
