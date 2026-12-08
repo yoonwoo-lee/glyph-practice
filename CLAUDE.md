@@ -38,6 +38,18 @@ The README covers how to run it; this file covers the why and the plan.
   animation of the opening (it fades), hover lifts. Kept: answers written letter by letter, the
   scan line while reading, the legend rows coming in after a mode change. Single-sentence labels
   have no period. `tune.html` is untouched. Not merged to `main`: he has only seen screenshots.
+  **Dec 7, he ran it and did not like the grey: "reverse the unslop only the color part".** On the
+  same branch the colors of `main` are back and the rest of the pass is kept. Back: the sky field
+  with the pink glow behind the left half (peach in Humanities, crossfaded; it no longer drifts),
+  navy text, the page shadow in the mode's accent, pink gathering behind the sheet and a pink edge
+  and line while a mark is read, sky-blue corner brackets, the sky-to-pink edge and glow on the
+  newest answer and on the study guide, the word of a word answer in pink, the pale pink End
+  session button and current page number, the logo on a white tile. Kept from the pass: Newsreader
+  for answers, no bold or slanted text, the tag as a pen-drawn mark and a word (no gradient pill),
+  plain counts, "Reading your mark" as a dot and text, the plain mode switch and readouts (no
+  frosted glass), the answers as a flat white panel filling the right half, the word wearing its
+  mark, the paper clipping, the uneven mark icons, the 4px spacing, no hover lifts, no periods on
+  one-sentence labels. Where this and the paragraph above differ on color, this one holds.
 - **Look:** a light sky blue `#45B6EC`, white `#FCFFFF` and hot pink `#D83995` (from Yoon Woo's reference,
   Nov 19; he asked for the blue lighter than the reference's `#0593C6`, which now only adds depth in one corner).
   The colors must **blend**: one field of sky blue with a pink bloom runs behind the whole window, and

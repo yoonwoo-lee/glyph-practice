@@ -4,64 +4,80 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__NAME__</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FFFFFF'/%3E%3Cg fill='none' stroke-width='4.2' stroke-linecap='round'%3E%3Cpath d='M24.6 9.6A10.6 10.6 0 1 0 26.6 16' stroke='%23171A1F'/%3E%3Cpath d='M26.6 16H17.4' stroke='%23B92F75'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FCFFFF'/%3E%3Cg fill='none' stroke-width='4.2' stroke-linecap='round'%3E%3Cpath d='M24.6 9.6A10.6 10.6 0 1 0 26.6 16' stroke='%23062A40'/%3E%3Cpath d='M26.6 16H17.4' stroke='%23C24C8E'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="/static/fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   /* Two families. Archivo for the interface; Newsreader, a book face, for what Glyph says. */
   @font-face { font-family: "Archivo"; src: url(/static/fonts/Archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
   @font-face { font-family: "Newsreader"; src: url(/static/fonts/Newsreader.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
 
-  /* A desk: grey surfaces, white paper, blue-black ink. One accent, the pen. It marks whatever Glyph
-     is reading right now and draws the student's mark beside each answer; nothing else wears it.
-     The highlighter colors are the student's own and stay as they are. */
+  /* One field of color runs behind the left half: sky blue with a pink glow melting into it
+     (warm peach in Humanities). The sheet lies on it; the answers are a white panel beside it.
+     Pink is whatever Glyph is reading right now, and the student's mark beside each answer. */
   :root {
-    --desk: #ECEEF0; --desk-warm: #F2EEE7;
-    --paper: #FFFFFF; --raised: #F4F4F3;
-    --ink: #171A1F; --ink-2: #4A4F57; --ink-3: #676C74;
-    --hair: rgba(23,26,31,.09); --hair-2: rgba(23,26,31,.16);
-    --pen: #B92F75; --pen-wash: rgba(185,47,117,.08);
-    --good: #15803D; --bad: #C62828;
+    --sky: #45B6EC; --sky-deep: #0B7FB0; --sky-pale: #E6F6FD;
+    --pink: #E56BAE; --pink-deep: #C24C8E; --pink-soft: #F3A3D0;
+    --paper: #FCFFFF; --raised: var(--sky-pale);
+    --ink: #062A40; --ink-2: #45667A; --ink-3: #5B7A8C; --on-field: color-mix(in srgb, var(--ink) 78%, transparent);
+    --hair: rgba(6,42,64,.10); --hair-2: rgba(6,42,64,.18);
+    --pen: var(--pink-deep); --page-shadow: rgba(124,92,214,.78);
+    --blend: linear-gradient(125deg, var(--sky) 0%, #A996DD 50%, var(--pink) 100%);
+    --good: #0E7A3B; --bad: #C4281C;
     --yellow: #FFE234; --green: #5ED67E; --blue: #62BEFF; --hl-pink: #FF78BE;
     --font: "Archivo", "Helvetica Neue", "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
     --book: "Newsreader", Georgia, "Times New Roman", serif;
     --ease: cubic-bezier(.22, 1, .36, 1);
-    --lift-1: 0 1px 2px rgba(0,0,0,.05); --lift-2: 0 8px 24px rgba(0,0,0,.06);
+    --lift-1: 0 1px 2px rgba(6,42,64,.08); --lift-2: 0 8px 24px rgba(6,42,64,.10);
   }
+  /* Humanities: warm peach where STEM is sky blue. The small things change at once; the field crossfades. */
+  :root[data-mode="editor"] { --sky: #F4A98C; --sky-deep: #B4532F; --sky-pale: #FDEEE6; --page-shadow: rgba(222,84,160,.72); }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
-  body { margin: 0; font: 400 15px/22px var(--font); color: var(--ink); background: var(--desk); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { margin: 0; font: 400 15px/22px var(--font); color: var(--ink); background: var(--sky); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   button { font: inherit; cursor: pointer; color: inherit; }
-  :focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
   .hide { display: none !important; }
   .num { font-variant-numeric: tabular-nums; }
   svg.g { width: 1em; height: 1em; flex: none; }
-  .gmark .ring { stroke: var(--ink); } .gmark .bar { stroke: var(--pen); }
+  .gmark .ring { stroke: var(--ink); } .gmark .bar { stroke: var(--pink); }
 
-  /* The desk on the left, the notebook on the right. In Humanities the desk is a shade warmer:
-     a second still layer faded in over the first, so the switch costs no repaint of the window. */
+  /* The field: two still layers, sky and peach, and the peach one fades in for Humanities (a
+     crossfade costs no repaint of the window). Over both, one soft pink glow from the bottom left. Nothing drifts. */
   .app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: 100vh; min-height: 620px;
-    position: relative; isolation: isolate; overflow: hidden; background: var(--desk); }
-  .app::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; background: var(--desk-warm); transition: opacity .4s var(--ease); }
+    position: relative; isolation: isolate; overflow: hidden;
+    background:
+      radial-gradient(46% 40% at 56% 3%, rgba(222,244,254,.88), transparent 72%),
+      radial-gradient(34% 32% at 5% 6%, rgba(5,147,198,.42), transparent 72%),
+      linear-gradient(150deg, #2CA5DE 0%, #45B6EC 44%, #8FD6F6 100%); }
+  .app::after { content: ""; position: absolute; inset: 0; z-index: -3; pointer-events: none; opacity: 0; transition: opacity .4s var(--ease);
+    background:
+      radial-gradient(46% 40% at 56% 3%, rgba(255,241,230,.88), transparent 72%),
+      radial-gradient(34% 32% at 5% 6%, rgba(226,120,84,.5), transparent 72%),
+      linear-gradient(150deg, #EF9A7A 0%, #F4A98C 44%, #F8C9AE 100%); }
   :root[data-mode="editor"] .app::after { opacity: 1; }
+  .app::before { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none;
+    background:
+      radial-gradient(54% 50% at 9% 90%, rgba(229,107,174,.74), rgba(229,107,174,.34) 46%, rgba(229,107,174,0) 80%),
+      radial-gradient(34% 50% at 11% 50%, rgba(236,140,192,.44), rgba(236,140,192,0) 78%); }
 
-  /* ================= left: the desk ================= */
+  /* ================= left: the sheet on the field ================= */
   .eye { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0 24px 24px; }
   .brand { display: flex; align-items: center; gap: 12px; min-height: 64px; flex-wrap: wrap; row-gap: 8px; }
-  .brand .logo { display: grid; place-items: center; flex: none; }
-  .brand .logo svg { width: 24px; height: 24px; display: block; }
-  .brand .word { font-size: 18px; font-weight: 600; line-height: 1; margin-left: -4px; }
-  .state { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+  .brand .logo { width: 32px; height: 32px; border-radius: 8px; background: var(--paper); display: grid; place-items: center; flex: none; }
+  .brand .logo svg { width: 20px; height: 20px; display: block; }
+  .brand .word { font-size: 18px; font-weight: 600; line-height: 1; }
+  .state { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--ink); }
   .lamp { width: 8px; height: 8px; border-radius: 50%; background: var(--good); flex: none; }
-  .state.wait .lamp { background: var(--ink-3); opacity: .5; }
+  .state.wait .lamp { background: var(--paper); opacity: .8; }
   .state.busy { color: var(--ink); }
   .state.busy .lamp, .reading .lamp { background: var(--pen); animation: pulse 1.2s ease-in-out infinite; }
   .state.bad .lamp { background: var(--bad); }
   @keyframes pulse { 50% { opacity: .3; } }
 
   /* Two-way switches: the mode (which set of marks is in use) and which picture is large. */
-  .modes, .switch { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 2px; border-radius: 8px; background: rgba(23,26,31,.06); }
+  .modes, .switch { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 2px; border-radius: 8px; background: rgba(252,255,255,.46); }
   .modes { margin-left: 4px; }
-  .modes button, .switch button { position: relative; z-index: 1; border: 0; background: none; height: 28px; min-width: 80px; padding: 0 12px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--ink-2); white-space: nowrap; transition: color .15s var(--ease); }
+  .modes button, .switch button { position: relative; z-index: 1; border: 0; background: none; height: 28px; min-width: 80px; padding: 0 12px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--on-field); white-space: nowrap; transition: color .15s var(--ease); }
   .modes button:hover, .switch button:hover { color: var(--ink); }
   .modes button[aria-pressed="true"] { color: var(--ink); cursor: default; }
   .modes .thumb { position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / var(--n, 2)); border-radius: 6px; background: var(--paper);
@@ -74,35 +90,38 @@
 
   .seeing { display: flex; justify-content: flex-end; margin: 0 0 12px; }
 
-  /* The sheet, flattened, lying on the desk. */
+  /* The sheet, flattened, lying on the field. */
   .stage { position: relative; flex: 1; min-height: 0; }
-  .fit { position: absolute; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), 0 1px 2px rgba(0,0,0,.05), 0 12px 32px -8px rgba(0,0,0,.12); transition: box-shadow .2s var(--ease); }
+  .stage::before { content: ""; position: absolute; inset: -9% -7%; pointer-events: none; opacity: 0; transition: opacity .4s var(--ease);
+    background: radial-gradient(48% 46% at 50% 54%, rgba(229,107,174,.40), rgba(229,107,174,.14) 55%, rgba(229,107,174,0) 74%); }
+  .stage.scanning::before { opacity: 1; }
+  .fit { position: absolute; background: var(--paper); box-shadow: 0 0 0 2px var(--paper), 0 30px 60px -18px var(--page-shadow), 0 10px 22px -12px var(--page-shadow); transition: box-shadow .2s var(--ease); }
   .fit > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .fit > svg.hud { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 
   /* While a mark is being read: the sheet gets a fine pen edge and one thin line passes down it. */
   .fit .clip { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-  .sweep { position: absolute; inset: 0; border-top: 1.5px solid var(--pen); opacity: 0; }
+  .sweep { position: absolute; inset: 0; border-top: 2px solid var(--pink); opacity: 0; }
   .stage.scanning .sweep, .stage.taking .sweep { opacity: 1; animation: sweep 2.8s linear infinite; }
   .stage.taking .sweep { border-top-color: var(--ink-3); }   /* a grey line while a new sheet is taken in: nothing is being "read" */
-  .stage.scanning .fit { box-shadow: 0 0 0 1.5px var(--pen), 0 1px 2px rgba(0,0,0,.05), 0 12px 32px -8px rgba(0,0,0,.12); }
+  .stage.scanning .fit { box-shadow: 0 0 0 2px var(--pink), 0 30px 60px -18px var(--page-shadow), 0 10px 22px -12px var(--page-shadow); }
   @keyframes sweep { from { transform: translateY(0); } to { transform: translateY(100%); } }
 
-  .hud .corner { fill: none; stroke: var(--ink); stroke-opacity: .5; stroke-width: 2; stroke-linecap: square; }
+  .hud .corner { fill: none; stroke: var(--sky-deep); stroke-width: 2; stroke-linecap: square; }
   .hud .corner.loose { stroke-dasharray: 4 5; stroke-width: 1.5; }
   .hud .sheet { fill: rgba(255,255,255,.12); stroke: #fff; stroke-width: 2; stroke-linejoin: round; }
-  .hud .sheet-dot { fill: var(--pen); stroke: #fff; stroke-width: 2; }
+  .hud .sheet-dot { fill: var(--pink); stroke: #fff; stroke-width: 2; }
   .hud .hl { fill: none; stroke-width: 2; }
   /* Every other place a boxed word appears. They arrive one after another, in reading order. */
-  .hud .found { fill: var(--pen-wash); stroke: var(--pen); stroke-width: 1.5; stroke-linejoin: round; }
+  .hud .found { fill: color-mix(in srgb, var(--sky) 20%, transparent); stroke: var(--sky-deep); stroke-width: 1.5; stroke-linejoin: round; }
   .hud .found.in { transform-box: fill-box; transform-origin: center; animation: lock .3s var(--ease) both; animation-delay: calc(min(var(--k, 0), 5) * 50ms); }
-  .hud .cover { fill: rgba(23,26,31,.08); stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 5; }
-  .hud .mark { fill: none; stroke: var(--pen); stroke-width: 2; stroke-linecap: square; stroke-linejoin: round; }
+  .hud .cover { fill: rgba(6,42,64,.10); stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 5; }
+  .hud .mark { fill: none; stroke: var(--pink); stroke-width: 2; stroke-linecap: square; stroke-linejoin: round; }
   .hud .mark.new { stroke-width: 1.5; stroke-dasharray: 5 5; }
-  .hud .mark.read { stroke: var(--ink); stroke-opacity: .6; }
+  .hud .mark.read { stroke: var(--sky-deep); }
   .hud g.lock { transform-box: fill-box; transform-origin: center; animation: lock .3s var(--ease) both; }
   @keyframes lock { from { transform: scale(1.06); opacity: 0; } }
-  .hud .tag rect { fill: var(--pen); } .hud .tag.read rect { fill: var(--ink); }
+  .hud .tag rect { fill: var(--pink-deep); } .hud .tag.read rect { fill: var(--sky-deep); }
   .hud .tag text { fill: #fff; font: 500 12px var(--font); }
 
   .empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; pointer-events: none; }
@@ -119,7 +138,7 @@
   .under { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; min-height: 32px; }
   .read { display: flex; gap: 24px; min-width: 0; }
   .read div { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-  .read span { font-size: 12px; line-height: 16px; color: var(--ink-3); }
+  .read span { font-size: 12px; line-height: 16px; color: var(--on-field); }
   .read b { font-variant-numeric: tabular-nums; font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; }
   .tools { display: flex; gap: 8px; }
   .tools button, .sheet .acts button { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--paper); font-size: 13px; font-weight: 500; box-shadow: 0 0 0 1px var(--hair-2); transition: background-color .15s var(--ease); }
@@ -127,7 +146,7 @@
   .tools button:active, .sheet .acts button:active { transform: scale(.98); }
 
   /* ================= right: what it says ================= */
-  .say { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--paper); border-left: 1px solid var(--hair); }
+  .say { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--paper); }
   .bar { display: flex; align-items: center; column-gap: 24px; padding: 0 32px; min-height: 64px; border-bottom: 1px solid var(--hair); flex-wrap: wrap; }
   .seg { display: flex; gap: 24px; }
   .seg button { border: 0; background: none; padding: 0; height: 64px; font-size: 15px; font-weight: 500; color: var(--ink-3); display: inline-flex; align-items: center; gap: 8px; transition: color .15s var(--ease); }
@@ -138,7 +157,7 @@
   .pages button { min-width: 24px; height: 24px; padding: 0 4px; border: 0; background: none; color: var(--ink-2); border-radius: 6px; font-weight: 500; font-size: 12px; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 1px var(--hair-2); }
   .pages button:first-of-type { margin-left: 4px; }
   .pages button:hover { background: var(--raised); }
-  .pages button.on { background: var(--raised); color: var(--ink); cursor: default; }
+  .pages button.on { background: var(--pink-soft); color: var(--ink); box-shadow: none; cursor: default; }
   .ask { display: flex; align-items: center; gap: 8px; width: 100%; background: var(--raised); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; line-height: 20px; color: var(--ink-2); }
   .ask button { height: 28px; border: 0; border-radius: 6px; padding: 0 12px; font-weight: 500; font-size: 13px; background: var(--ink); color: #fff; flex: none; }
   .ask button.no { background: transparent; color: var(--ink); }
@@ -164,13 +183,13 @@
   .hints { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
   .hints button { all: unset; cursor: pointer; border-radius: 6px; opacity: .75; transition: opacity .15s var(--ease); }
   .hints button:hover, .hints button:focus-visible { opacity: 1; }
-  .hints button:focus-visible { outline: 2px solid var(--pen); outline-offset: 2px; }
+  .hints button:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
   .hints svg { display: block; width: 56px; height: 32px; border-radius: 6px; background: var(--raised); }
   /* The opening steps aside when a read starts. It fades; its height is not animated. */
   .fold { transition: opacity .2s var(--ease), display .2s allow-discrete; }
   .fold.gone { opacity: 0; display: none; }
   /* The answer is written out letter by letter; this is the pen. */
-  .caret { display: inline-block; width: 1.5px; height: .95em; margin-left: 1px; vertical-align: -.12em; background: var(--pen); animation: blink .8s steps(1) infinite; }
+  .caret { display: inline-block; width: 1.5px; height: .95em; margin-left: 1px; vertical-align: -.12em; background: var(--pink); animation: blink .8s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
 
   /* ---- legend: one row per mark ---- */
@@ -181,17 +200,19 @@
   .markrow b { font-weight: 500; }
   .markrow span { color: var(--ink-2); font-size: 14px; line-height: 20px; }
   /* The little pictures: grey lines of print, the word in ink, the mark in pen. */
-  .art .ln { fill: #D5D7DB; } .art .wd { fill: var(--ink); }
-  .art .pen { fill: none; stroke: var(--pen); stroke-linecap: round; stroke-linejoin: round; }
-  .art .hit { fill: none; stroke: var(--ink-3); stroke-width: 1.5; }
+  .art .ln { fill: color-mix(in srgb, var(--sky) 36%, white); } .art .wd { fill: var(--ink); }
+  .art .pen { fill: none; stroke: var(--pink); stroke-linecap: round; stroke-linejoin: round; }
+  .art .hit { fill: none; stroke: var(--sky-deep); stroke-width: 1.5; }
 
   /* ---- reading right now ---- */
   .reading { display: flex; width: fit-content; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; color: var(--ink); }
   .reading:not(.hide) { animation: arrive .3s var(--ease) both; }
 
   /* ---- the newest answer ---- */
-  .now { border: 1px solid var(--hair-2); border-radius: 16px; padding: 24px; margin-bottom: 32px; position: relative; }
-  .now.error { border-color: color-mix(in srgb, var(--bad) 40%, transparent); }
+  .now { border: 2px solid transparent; border-radius: 16px; padding: 24px; margin-bottom: 32px; position: relative;
+    background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--blend) border-box;
+    box-shadow: -22px 26px 50px -34px color-mix(in srgb, var(--sky) 95%, transparent), 22px 26px 50px -34px rgba(229,107,174,.85); }
+  .now.error { background: linear-gradient(var(--paper), var(--paper)) padding-box, linear-gradient(var(--bad), var(--bad)) border-box; box-shadow: none; }
   .now.fresh { animation: arrive .4s var(--ease) both; }
   @keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
   .meta { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; flex-wrap: wrap; }
@@ -217,8 +238,8 @@
   .words.long { font-size: clamp(18px, 1.6vw, 22px); line-height: 1.35; }
   /* An answer about one word starts with the word, wearing the mark that was drawn on it. */
   .words .term { display: block; width: fit-content; font-size: 1.25em; line-height: 1.2; margin-bottom: .4em; }
-  .words .term mark { display: inline-block; }
-  .now.define .term mark { padding-bottom: 6px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.6C22 1.4 40 4.8 61 3.1S100 1.6 119 3.4' fill='none' stroke='%23B92F75' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat 0 100% / 100% 6px; }
+  .words .term mark { display: inline-block; color: var(--pink-deep); }
+  .now.define .term mark { padding-bottom: 6px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.6C22 1.4 40 4.8 61 3.1S100 1.6 119 3.4' fill='none' stroke='%23C24C8E' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat 0 100% / 100% 6px; }
   .now.find .term mark { padding: 0 8px; margin-left: 2px; border-radius: 3px; box-shadow: 0 0 0 1.5px var(--pen); }
   .now.synonym .term mark { padding: 2px 16px; margin-left: 2px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--pen); }
   .about { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 14px; line-height: 20px; color: var(--ink-2); display: flex; gap: 8px; }
@@ -251,25 +272,26 @@
   .past li.error .dot { color: var(--bad); }
 
   /* ---- study guide: a typeset sheet ---- */
-  .sheet { border: 1px solid var(--hair-2); border-radius: 16px; padding: 32px 40px 40px; position: relative; }
+  .sheet { border: 2px solid transparent; border-radius: 16px; padding: 32px 40px 40px; position: relative;
+    background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--blend) border-box; }
   .sheet .acts { position: absolute; right: 16px; top: 16px; display: flex; gap: 8px; }
   #guideText h1 { font-family: var(--book); font-size: 32px; font-weight: 500; line-height: 36px; margin: 0 0 8px; }
   #guideText h1 + p { color: var(--ink-2); margin: 0 0 8px; }
-  #guideText h2 { display: flex; align-items: center; gap: 8px; font-family: var(--book); font-size: 20px; line-height: 28px; font-weight: 500; margin: 32px 0 8px; padding-bottom: 8px; border-bottom: 1px solid var(--hair); }
+  #guideText h2 { display: flex; align-items: center; gap: 8px; font-family: var(--book); font-size: 20px; line-height: 28px; font-weight: 500; margin: 32px 0 8px; padding-bottom: 8px; background: var(--blend) no-repeat 0 100% / 100% 2px; }
   #guideText h2 i { width: 12px; height: 20px; border-radius: 2px; flex: none; }
   #guideText h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; margin: 16px 0 4px; }
   #guideText h3 i { width: 8px; height: 16px; border-radius: 2px; flex: none; }
   #guideText ul { margin: 0; padding: 0; list-style: none; }
   #guideText li { position: relative; padding: 4px 0 4px 20px; font-size: 16px; line-height: 24px; max-width: 36em; }
-  #guideText li::before { content: ""; position: absolute; left: 0; top: 16px; width: 8px; height: 1.5px; background: var(--ink-3); }
+  #guideText li::before { content: ""; position: absolute; left: 0; top: 16px; width: 8px; height: 2px; background: var(--pink); }
   #guideText p { margin: 4px 0; color: var(--ink-2); }
   .blank h3 { text-wrap: balance; font-family: var(--book); font-size: clamp(28px, 2.6vw, 36px); font-weight: 500; line-height: 1.15; margin: 16px 0 12px; }
   .blank p { margin: 0 0 24px; font-size: 16px; line-height: 24px; color: var(--ink-2); max-width: 30em; }
 
   /* ---- bottom bar ---- */
   .foot { display: flex; align-items: center; gap: 16px; padding: 16px 32px; border-top: 1px solid var(--hair); }
-  .btn { flex: none; height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 500; font-size: 14px; transition: background-color .15s var(--ease), transform .15s var(--ease); }
-  .btn:hover { background: #2B3038; }
+  .btn { flex: none; height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--pink-soft); color: var(--ink); font-weight: 500; font-size: 14px; box-shadow: 0 10px 20px -14px rgba(229,107,174,.9); transition: background-color .15s var(--ease), transform .15s var(--ease); }
+  .btn:hover { background: #F6B4D9; }
   .btn:active { transform: scale(.98); }
   .btn:disabled { opacity: .6; cursor: default; }
   .btn.quiet { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hair-2); }
@@ -280,11 +302,11 @@
   @media (max-width: 620px) { .now .body.pic { grid-template-columns: minmax(0, 1fr); } .now .snip { max-width: 240px; margin-top: 16px; } }
   @media (max-width: 900px) {
     .app { grid-template-columns: 1fr; height: auto; }
-    .eye { height: 78vh; } .say { min-height: 80vh; border-left: 0; border-top: 1px solid var(--hair); } .bar, .pane, .foot { padding-left: 16px; padding-right: 16px; }
+    .eye { height: 78vh; } .say { min-height: 80vh; } .bar, .pane, .foot { padding-left: 16px; padding-right: 16px; }
     .markrow { grid-template-columns: 80px 1fr; } .markrow span { grid-column: 2; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .stage.scanning .sweep, .stage.taking .sweep { opacity: 0; } }
-  @media print { .eye, .bar, .foot, .acts, .app::after { display: none !important; } body, .app, .say { background: #fff; border: 0; margin: 0; } .app { display: block; height: auto; overflow: visible; } .sheet { border: 0; padding: 0; } }
+  @media print { .eye, .bar, .foot, .acts, .app::before, .app::after { display: none !important; } body, .app, .say { background: #fff; border: 0; margin: 0; } .app { display: block; height: auto; overflow: visible; } .sheet { border: 0; padding: 0; background: #fff; } .now { box-shadow: none; } }
 </style>
 </head>
 <body>
@@ -536,7 +558,7 @@ function showModes(list, now) {
   const first = mode === null; markMode(now, !first);
   if (first) requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('ready')));   // no slide on arrival
 }
-/* When the mode changes: the thumb slides, the desk changes shade, and the sheet's corners lock on again. */
+/* When the mode changes: the thumb slides, the field turns from sky to peach or back, and the sheet's corners lock on again. */
 function markMode(id, moving) {
   const i = Math.max(0, modeList.findIndex(m => m.id === id)), box = $('modes');
   mode = id; box.style.setProperty('--i', i); document.documentElement.dataset.mode = id;
