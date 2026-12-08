@@ -14,6 +14,22 @@ Entry format: date, who, then short bullets under **Done**, **Found** (bugs, sur
 
 ---
 
+## 2026-12-07 (19:55), Yoon Woo's Claude
+
+**Done.** Branch `unslop` (commit `f2ef5c4`), not merged. Yoon Woo ran the unslop look on his
+Mac and did not like the grey: "reverse the unslop only the color part". The colors of `main` are
+back (sky field, pink glow, peach in Humanities, navy text, the sky-to-pink card edge, pale pink
+End session); the type, layout, marks, spacing and motion changes of the pass are kept. Which is
+which is listed under "Dec 7" in that branch's `CLAUDE.md`. 89 checks pass; seen on `--demo --mock`.
+
+**Found.** His repo on the Mac is `~/Desktop/glyph-practice-git` (`~/Desktop/glyph-practice` is an
+old copy without git). He also said he wants to take Glyph further as a camera startup, with a
+Meta glasses app later; nothing built for that.
+
+**Need from the other side.**
+[open] Yoon Woo: `git pull` on `unslop`, look again, and say whether to merge it into `main`.
+(This replaces the [open] item of Dec 6.)
+
 ## 2026-12-06 (16:50), Yoon Woo's Claude
 
 **Done.** Branch `unslop` (commit `ceded62`), not merged: a full redesign pass of the page with the
@@ -24,7 +40,7 @@ notebook, one pen accent, Newsreader for answers, no gradients or glass. Only
 that branch's `CLAUDE.md`.
 
 **Need from the other side.**
-[open] Yoon Woo: look at it on the Mac (`git fetch && git checkout unslop`, `bash start.sh --demo --mock`)
+[done] Yoon Woo: look at it on the Mac (`git fetch && git checkout unslop`, `bash start.sh --demo --mock`)
 and say whether it replaces the look on `main`.
 
 ## 2026-11-23 (23:15), Yoon Woo's Claude
