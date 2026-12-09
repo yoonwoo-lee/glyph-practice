@@ -149,6 +149,18 @@ The README covers how to run it; this file covers the why and the plan.
   these were fixed: labels under 11px, a box inside the camera card (the no-page message is words
   on a scrim now), a skipped heading level, and Fraunces as an overused face (hence Besley). One
   note stays, as advice only: the grid behind the page, which is in his reference. 95 checks.
+  **Dec 8, 22:56, he saw it: "change color back to what it was" (and, first, "try leaving layout
+  the same"). Same branch. The layout, the camera card, the three typefaces and the hover motion
+  stay; the dark room and the orange are gone (they are in commit `1f8234c`). Where this and
+  the paragraph above differ on color, this one holds.** Back: the sky field with the pink glow
+  from the bottom left, peach in Humanities (crossfaded), navy text, sky-blue corner brackets,
+  pink for what is live (`--accent` `#C24C8E` for lines and words, `--pink` `#E56BAE` for the
+  edge and line on the sheet, `--accent-soft` `#F3A3D0` for fills). The camera card and the
+  answers are white sheets on the field. What is on the answers sheet lies flat (the newest
+  answer, the study guide and the saved highlights have no box of their own: no card inside a
+  card). End session is pale pink on a deeper pink edge. The grid is gone. The top bar's switch
+  is white on a translucent track. Tokens for text on a filled control are `--on-cream` and
+  `--on-accent` (not `--bg`, which is the field color now). Detector clean. 95 checks.
 - **Look:** a light sky blue `#45B6EC`, white `#FCFFFF` and hot pink `#D83995` (from Yoon Woo's reference,
   Nov 19; he asked for the blue lighter than the reference's `#0593C6`, which now only adds depth in one corner).
   The colors must **blend**: one field of sky blue with a pink bloom runs behind the whole window, and

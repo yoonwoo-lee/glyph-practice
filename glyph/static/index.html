@@ -16,30 +16,31 @@
   @font-face { font-family: "Besley"; src: url(/static/fonts/Besley-Italic.woff2) format("woff2"); font-weight: 400 900; font-style: italic; font-display: swap; }
   @font-face { font-family: "JetBrains Mono"; src: url(/static/fonts/JetBrainsMono.woff2) format("woff2"); font-weight: 100 800; font-display: swap; }
 
-  /* A viewfinder (Dec 8, from the reference he sent). A warm near-black room with a faint grid;
-     cream text; one accent, orange (a dusty rose in Humanities), for what is live: the mark
-     being read, the current tab, the edge a button gets under the pointer. Surfaces are a shade
-     lighter than the room and edged with a hairline, dashed where something is waiting.
+  /* The viewfinder's layout in Glyph's own colors (Dec 8, 22:56: "change color back to what it
+     was"). One field of sky blue with a soft pink glow from the bottom left (warm peach in
+     Humanities, crossfaded); the camera card and the answers are white sheets on it; text is
+     navy. Pink is the one accent, for what is live: the mark being read, the current tab, the
+     edge a control gets under the pointer. Strong pink is too much for him: fills stay pale.
      The names from the earlier looks (--paper, --sky, --pink, --pen) are kept and point here. */
   :root {
-    --bg: #14110F; --surface: #1C1815; --surface-2: #26201C; --cream: #F2E8DA;
-    --ink: #F2E8DA; --ink-2: #BDB0A0; --ink-3: #94887B; --on-field: var(--ink-2);
-    --hair: rgba(242,232,218,.12); --hair-2: rgba(242,232,218,.24); --grid: rgba(242,232,218,.028);
-    --accent: #EC6F38; --accent-dim: rgba(236,111,56,.36); --accent-ring: rgba(236,111,56,.28); --accent-deep: #C9531F;
-    --glow: rgba(124,64,34,.40);
+    --bg: #45B6EC; --surface: #FCFFFF; --surface-2: #E6F6FD; --cream: #FFFFFF; --on-cream: #062A40; --on-accent: #FFFFFF;
+    --ink: #062A40; --ink-2: #45667A; --ink-3: #4D6B7D; --on-field: color-mix(in srgb, var(--ink) 82%, transparent);
+    --hair: rgba(6,42,64,.10); --hair-2: rgba(6,42,64,.20);
+    --accent: #C24C8E; --accent-soft: #F3A3D0; --accent-dim: rgba(229,107,174,.30); --accent-ring: rgba(229,107,174,.30); --accent-deep: #0B7FB0;
     --paper: var(--surface); --raised: var(--surface-2);
-    --sky: var(--accent); --sky-deep: var(--accent-deep); --sky-pale: var(--surface-2);
-    --pink: var(--accent); --pink-deep: var(--accent); --pink-soft: var(--accent-dim); --pen: var(--accent);
-    --page-shadow: rgba(0,0,0,.6); --blend: linear-gradient(var(--hair-2), var(--hair-2));
-    --good: #62C083; --bad: #F2705C;
+    --sky: #45B6EC; --sky-deep: var(--accent-deep); --sky-pale: var(--surface-2);
+    --pink: #E56BAE; --pink-deep: var(--accent); --pink-soft: var(--accent-soft); --pen: var(--accent);
+    --page-shadow: rgba(6,42,64,.45); --blend: linear-gradient(var(--hair-2), var(--hair-2));
+    --good: #0E7A3B; --bad: #C4281C;
     --yellow: #FFE234; --green: #5ED67E; --blue: #62BEFF; --hl-pink: #FF78BE;
     --font: "Archivo", "Helvetica Neue", "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
     --book: "Besley", Georgia, "Times New Roman", serif;
     --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     --ease: cubic-bezier(.22, 1, .36, 1);
-    --lift-1: 0 1px 2px rgba(0,0,0,.4); --lift-2: 0 16px 40px -12px rgba(0,0,0,.6);
+    --lift-1: 0 1px 2px rgba(6,42,64,.10); --lift-2: 0 24px 48px -20px rgba(6,42,64,.45);
   }
-  :root[data-mode="editor"] { --accent: #E8799D; --accent-dim: rgba(232,121,157,.34); --accent-ring: rgba(232,121,157,.28); --accent-deep: #C4517A; }
+  /* Humanities: peach where STEM is sky blue. */
+  :root[data-mode="editor"] { --bg: #F4A98C; --sky: #F4A98C; --accent-deep: #B4532F; --surface-2: #FDEEE6; }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
   body { margin: 0; font: 400 15px/22px var(--font); color: var(--ink); background: var(--sky); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
@@ -398,72 +399,79 @@
 
   /* ================= the viewfinder look ================= */
   body { background: var(--bg); color: var(--ink); }
-  :root { color-scheme: dark; accent-color: var(--accent); caret-color: var(--accent); }
-  ::selection { background: var(--accent); color: var(--bg); }
+  :root { color-scheme: light; accent-color: var(--accent); caret-color: var(--accent); }
+  ::selection { background: var(--accent-soft); color: var(--ink); }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .cap, .state, .label, .took, .tag, .seg button, .modes button, .pages, .pip span, .snip figcaption, .past .head span, .past li.pg, .about b, .textlink, .pinned header b, .hintcap
     { font-family: var(--mono); text-transform: uppercase; letter-spacing: .14em; }
 
-  /* The room: near-black, a faint grid, one warm light from above (rose in Humanities, crossfaded). */
+  /* The room: one field of sky blue, light near the top, with a soft pink glow from the bottom
+     left. A second still layer in peach fades in for Humanities (a crossfade costs no repaint). */
   .app { grid-template-columns: minmax(24px, 1fr) minmax(280px, 400px) minmax(0, 640px) minmax(24px, 1fr); column-gap: 32px; grid-template-rows: 72px minmax(0, 1fr);
     background:
-      radial-gradient(60% 46% at 50% 0%, var(--glow), transparent 72%),
-      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 32px,
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 32px 100%,
-      var(--bg); }
-  .app::after { background: radial-gradient(60% 46% at 50% 0%, rgba(128,48,84,.42), transparent 72%); }
+      radial-gradient(46% 40% at 56% 3%, rgba(222,244,254,.88), transparent 72%),
+      radial-gradient(34% 32% at 5% 6%, rgba(5,147,198,.42), transparent 72%),
+      linear-gradient(150deg, #2CA5DE 0%, #45B6EC 44%, #8FD6F6 100%); }
+  .app::after { background:
+      radial-gradient(46% 40% at 56% 3%, rgba(255,241,230,.88), transparent 72%),
+      radial-gradient(34% 32% at 5% 6%, rgba(226,120,84,.5), transparent 72%),
+      linear-gradient(150deg, #EF9A7A 0%, #F4A98C 44%, #F8C9AE 100%); }
+  .app::before { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none;
+    background:
+      radial-gradient(54% 50% at 9% 90%, rgba(229,107,174,.74), rgba(229,107,174,.34) 46%, rgba(229,107,174,0) 80%),
+      radial-gradient(34% 50% at 11% 50%, rgba(236,140,192,.44), rgba(236,140,192,0) 78%); }
 
   /* The top bar. */
-  .top { grid-column: 1 / -1; padding: 0 max(24px, calc((100vw - 1072px) / 2)); border-bottom: 1px solid var(--hair); gap: 16px; }
+  .top { grid-column: 1 / -1; padding: 0 max(24px, calc((100vw - 1072px) / 2)); border-bottom: 1px solid rgba(252,255,255,.36); gap: 16px; }
   .brand .logo { width: 36px; height: 36px; border-radius: 10px; background: var(--cream); transition: transform .3s var(--ease); }
-  .brand .logo .gmark .ring { stroke: var(--bg); }
+  .brand .logo .gmark .ring { stroke: var(--on-cream); }
   .brand .logo:hover { transform: rotate(-8deg); }
   .brand .word { font-family: var(--book); font-style: italic; font-weight: 600; font-size: 25px; letter-spacing: -.01em; }
-  .state { font-size: 11px; color: var(--ink-2); min-width: 0; white-space: nowrap; }
-  .state.wait .lamp { background: var(--ink-3); }
-  .modes { margin-left: 8px; padding: 3px; border-radius: 999px; background: transparent; box-shadow: inset 0 0 0 1px var(--hair-2); transition: box-shadow .2s var(--ease); }
-  .modes:hover { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-ring); }
-  .modes button { height: 28px; border-radius: 999px; font-size: 11px; color: var(--ink-2); transition: color .2s var(--ease); }
+  .state { font-size: 11px; color: var(--ink); min-width: 0; white-space: nowrap; }
+  .state.wait .lamp { background: var(--paper); opacity: .8; }
+  .modes { margin-left: 8px; padding: 3px; border-radius: 999px; background: rgba(252,255,255,.42); box-shadow: none; transition: box-shadow .2s var(--ease), background-color .2s var(--ease); }
+  .modes:hover { background: rgba(252,255,255,.6); box-shadow: 0 0 0 4px rgba(252,255,255,.3); }
+  .modes button { height: 28px; border-radius: 999px; font-size: 11px; color: var(--on-field); transition: color .2s var(--ease); }
   .modes button:hover { color: var(--ink); }
-  .modes button[aria-pressed="true"] { color: var(--bg); }
-  .modes .thumb { top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n, 2)); border-radius: 999px; background: var(--cream); box-shadow: none; }
+  .modes button[aria-pressed="true"] { color: var(--on-cream); }
+  .modes .thumb { top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n, 2)); border-radius: 999px; background: var(--cream); box-shadow: var(--lift-1); }
   .modes.ready .thumb { transition: transform .3s var(--ease); }
 
   /* The camera: a tall card in the middle of the window, two loose sheets behind it. */
   .rail { grid-column: 2; grid-row: 2; justify-content: flex-start; padding: 28px 0 32px; }
   .rail .home { position: relative; flex: none; display: flex; max-width: none; min-height: 0; }
-  .rail .home::before, .rail .home::after { content: ""; position: absolute; inset: 0; z-index: -1; border: 1px solid var(--hair); border-radius: 22px; pointer-events: none; transition: transform .4s var(--ease), border-color .3s var(--ease); }
+  .rail .home::before, .rail .home::after { content: ""; position: absolute; inset: 0; z-index: -1; border: 1px solid rgba(252,255,255,.6); border-radius: 22px; background: rgba(252,255,255,.16); pointer-events: none; transition: transform .4s var(--ease), background-color .3s var(--ease); }
   .rail .home::before { transform: rotate(-1.3deg) translateY(-7px); }
   .rail .home::after { transform: rotate(1deg) translate(8px, 5px); }
-  .rail .home:hover::before { transform: rotate(-2.6deg) translate(-4px, -10px); border-color: var(--hair-2); }
-  .rail .home:hover::after { transform: rotate(2.1deg) translate(13px, 8px); border-color: var(--hair-2); }
-  .rail .seat, .open .seat { flex: 1; padding: 14px 16px 16px; border: 1px solid var(--hair-2); border-radius: 20px; background: var(--surface); box-shadow: var(--lift-2); transition: border-color .3s var(--ease); }
-  .rail .home:hover .seat { border-color: color-mix(in srgb, var(--accent) 60%, var(--hair-2)); }
+  .rail .home:hover::before { transform: rotate(-2.6deg) translate(-4px, -10px); background: rgba(252,255,255,.28); }
+  .rail .home:hover::after { transform: rotate(2.1deg) translate(13px, 8px); background: rgba(252,255,255,.28); }
+  .rail .seat, .open .seat { flex: 1; padding: 14px 16px 16px; border: 0; border-radius: 20px; background: var(--surface); box-shadow: var(--lift-2); transition: box-shadow .3s var(--ease); }
+  .rail .home:hover .seat { box-shadow: 0 0 0 2px var(--accent-soft), var(--lift-2); }
   .cap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 2px 12px; font-size: 11px; line-height: 16px; color: var(--ink-3); }
   .cap .live { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); }
   .cap .live.busy { color: var(--accent); } .cap .live.busy .lamp { background: var(--accent); animation: pulse 1.2s ease-in-out infinite; }
   .cap .live.off .lamp { background: var(--ink-3); }
   .rail .stage { flex: none; height: 440px; min-height: 0; border-radius: 12px; }
-  .stage.nopage { box-shadow: inset 0 0 0 1px var(--surface), inset 0 0 0 100vmax rgba(0,0,0,.18); outline: 1.5px dashed var(--accent-dim); outline-offset: -1px; }
-  .fit, .rail .fit { background: #000; box-shadow: 0 0 0 1px var(--hair-2), 0 18px 40px -18px rgba(0,0,0,.9); }
-  .stage.scanning .fit, .rail .stage.scanning .fit { box-shadow: 0 0 0 2px var(--accent), 0 18px 40px -18px rgba(0,0,0,.9); }
-  .sweep { border-top-color: var(--accent); }
+  .stage.nopage { background: var(--surface-2); outline: 1.5px dashed var(--accent-soft); outline-offset: -1px; }
+  .fit, .rail .fit { background: var(--paper); box-shadow: 0 0 0 1px var(--hair-2), 0 14px 28px -14px rgba(6,42,64,.45); }
+  .stage.scanning .fit, .rail .stage.scanning .fit { box-shadow: 0 0 0 2px var(--pink), 0 14px 28px -14px rgba(6,42,64,.45); }
+  .sweep { border-top-color: var(--pink); }
   .sweep::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 56px; background: linear-gradient(to top, var(--accent-dim), transparent); }
   .stage.taking .sweep::before { display: none; }
   .rail .under { justify-content: space-between; margin-top: 14px; }
   .hintcap { font-size: 11px; color: var(--ink-3); }
   .open .hintcap { visibility: hidden; }
-  .zoom svg { right: 10px; top: 10px; width: 30px; height: 30px; padding: 6px; border-radius: 8px; background: var(--cream); color: var(--bg); box-shadow: 3px 3px 0 var(--accent); transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
-  .zoom:hover svg, .zoom:focus-visible svg { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--accent); }
-  .hud .tag text { fill: #14110F; font: 600 11px var(--mono); letter-spacing: .08em; }
-  .hud .tag.read rect { fill: var(--cream); } .hud .mark.read { stroke: var(--accent-deep); }
-  .hud .cover { fill: rgba(20,17,15,.14); stroke: #14110F; }
-  .hud .sheet-dot { fill: var(--accent); }
-  .empty { background: rgba(20,17,15,.74); border-radius: 12px; }   /* words over the picture, on a scrim: not a box inside the card */
+  .zoom svg { right: 10px; top: 10px; width: 30px; height: 30px; padding: 6px; border-radius: 8px; background: var(--cream); color: var(--on-cream); box-shadow: 0 0 0 1px var(--hair-2), 3px 3px 0 var(--accent-soft); transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+  .zoom:hover svg, .zoom:focus-visible svg { transform: translate(-2px, -2px); box-shadow: 0 0 0 1px var(--hair-2), 5px 5px 0 var(--accent-soft); }
+  .hud .tag text { fill: #fff; font: 600 11px var(--mono); letter-spacing: .08em; }
+  .hud .tag.read rect { fill: var(--accent-deep); } .hud .mark.read { stroke: var(--accent-deep); }
+  .hud .mark { stroke: var(--pink); }
+  .hud .sheet-dot { fill: var(--pink); }
+  .empty { background: rgba(252,255,255,.86); border-radius: 12px; }   /* words over the picture, on a scrim: not a box inside the card */
   .empty div { padding: 0; border-radius: 0; background: none; box-shadow: none; }
   .empty b { font-family: var(--book); font-size: 22px; line-height: 28px; font-weight: 600; margin-bottom: 4px; }
-  .pip { background: #000; box-shadow: 0 0 0 1px var(--hair-2), var(--lift-2); transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
-  .pip:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-ring), var(--lift-2); }
+  .pip { background: var(--ink); box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--hair-2), 0 12px 24px -12px rgba(6,42,64,.5); transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+  .pip:hover { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--paper), 0 0 0 6px var(--accent-ring), 0 12px 24px -12px rgba(6,42,64,.5); }
   .pip span { font-size: 11px; background: var(--surface); }
 
   /* Buttons. A quiet one is an outline that takes the accent and a ring under the pointer.
@@ -474,15 +482,15 @@
   .gear { width: 36px; height: 36px; border-radius: 50%; color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--hair-2); transition: box-shadow .2s var(--ease), color .2s var(--ease), transform .4s var(--ease); }
   .gear:hover, .gear.on { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-ring); }
   .gear:hover { transform: rotate(90deg); }
-  .btn { height: 44px; padding: 0 22px; border-radius: 12px; background: var(--cream); color: var(--bg); font-weight: 600; box-shadow: 4px 4px 0 var(--accent); transition: transform .18s var(--ease), box-shadow .18s var(--ease), background-color .18s var(--ease); }
-  .btn:hover { background: #FFF8EE; transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--accent); }
+  .btn { height: 44px; padding: 0 22px; border-radius: 12px; background: var(--accent-soft); color: var(--ink); font-weight: 600; box-shadow: 4px 4px 0 var(--accent); transition: transform .18s var(--ease), box-shadow .18s var(--ease), background-color .18s var(--ease); }
+  .btn:hover { background: #F6B4D9; transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--accent); }
   .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--accent); }
   .btn.quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--hair-2); }
   .btn.quiet:hover { background: transparent; transform: translateY(-1px); box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-ring); }
 
-  /* The answers: a column beside the camera, straight on the room. */
-  .say { grid-column: 3; margin: 0; background: transparent; border-radius: 0; }
-  .bar { min-height: 60px; padding: 0 8px 0 4px; border-bottom: 1px dashed var(--hair-2); }
+  /* The answers: a white sheet beside the camera. What is on it lies flat: no card inside the card. */
+  .say { grid-column: 3; margin: 28px 0 32px; background: var(--surface); border-radius: 20px; box-shadow: var(--lift-2); }
+  .bar { min-height: 60px; padding: 0 24px 0 28px; border-bottom: 1px dashed var(--hair-2); }
   .seg { gap: 28px; }
   .seg button { position: relative; height: 60px; font-size: 11px; color: var(--ink-3); }
   .seg button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease); }
@@ -490,9 +498,9 @@
   .seg button.on { color: var(--ink); font-weight: 500; box-shadow: none; } .seg button.on::after { transform: scaleX(1); }
   .seg .n { font-family: var(--mono); letter-spacing: 0; }
   .pages { font-size: 11px; } .pages button { font-family: var(--mono); }
-  .pages button.on { background: var(--cream); color: var(--bg); }
-  .ask button { background: var(--cream); color: var(--bg); } .ask button.no { background: transparent; color: var(--ink); }
-  .pane { padding: 28px 8px 24px 4px; }
+  .pages button.on { background: var(--accent-soft); color: var(--ink); }
+  .ask button { background: var(--ink); color: #fff; } .ask button.no { background: transparent; color: var(--ink); }
+  .pane { padding: 28px 28px 24px; }
   .label { font-size: 11px; color: var(--ink-3); }
   .label::after { height: 0; background: none; border-top: 1px dashed var(--hair-2); }
   .reading { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
@@ -503,13 +511,13 @@
   #helloLine { padding: 0 .1em; background: linear-gradient(transparent 60%, var(--accent-dim) 60%, var(--accent-dim) 94%, transparent 94%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .hello small { margin-top: 0; font: 400 16px/24px var(--font); letter-spacing: 0; color: var(--ink-2); }
   .hello > svg.gmark { width: 56px; height: 56px; }
-  .hello .big { width: 208px; height: 122px; margin-bottom: 4px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hair-2); }
+  .hello .big { width: 208px; height: 122px; margin-bottom: 4px; border-radius: 14px; background: var(--surface-2); }
   .textlink { margin-top: 4px; padding-bottom: 4px; font-size: 11px; color: var(--ink); text-decoration: none; background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 100% / 100% 1px; transition: background-size .3s var(--ease), color .2s var(--ease); }
   .textlink:hover { color: var(--accent); background-size: 100% 2px; }
 
   /* The newest answer. Its first sentence leads, in the display face. */
-  .now { padding: 24px; border: 1px solid var(--hair-2); border-radius: 18px; background: var(--surface); box-shadow: none; }
-  .now.error { border-color: var(--bad); background: var(--surface); }
+  .now { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .now.error { background: none; }
   .tag { height: 28px; padding: 0 12px 0 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--hair-2); font-size: 11px; font-weight: 500; color: var(--ink); }
   .tag svg { color: var(--accent); font-size: 15px; }
   .took { font-size: 11px; color: var(--ink-3); }
@@ -523,62 +531,64 @@
   .snip { margin: 0; transform: none; }
   .snip img { border: 0; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px var(--hair-2); }
   .snip figcaption { font-size: 11px; }
-  .bone { background: rgba(242,232,218,.09); }
+  .bone { background: var(--surface-2); }
 
   /* Earlier answers, saved highlights, the study guide, the legend, settings. */
   .past li { margin: 0 -10px; padding: 12px 10px; border-radius: 12px; transition: background-color .2s var(--ease); }
   .past li:last-child { padding-bottom: 12px; }
-  .past li:not(.pg):hover { background: var(--surface); }
+  .past li:not(.pg):hover { background: var(--surface-2); }
   .past .dot { color: var(--ink-3); transition: color .2s var(--ease); } .past li:hover .dot { color: var(--accent); }
   .past .head b { font-weight: 600; } .past .head span { font-size: 11px; letter-spacing: .06em; }
   .past .thumb { background: #fff; transition: transform .3s var(--ease); } .past li:hover .thumb { transform: scale(1.06) rotate(-1.5deg); }
   .past li.pg { margin: 0; padding: 8px 0; font-size: 11px; }
-  .group { background: var(--surface); box-shadow: inset 0 0 0 1px var(--hair-2); }
-  .sheet { border: 1px solid var(--hair-2); border-radius: 18px; background: var(--surface); }
+  .group { background: none; box-shadow: none; border-radius: 0; padding: 12px 0; margin: 0; border-bottom: 1px dashed var(--hair); }
+  .sheet { border: 0; border-radius: 0; padding: 8px 0 24px; background: none; }
+  .sheet .acts { right: 0; top: 8px; }
   #guideText h1 { font-family: var(--book); font-size: 36px; line-height: 40px; font-weight: 600; letter-spacing: -.02em; }
   #guideText h2 { font-family: var(--book); font-weight: 600; background: none; border-bottom: 1px dashed var(--hair-2); }
   .blank h3 { font-family: var(--book); font-weight: 600; letter-spacing: -.02em; }
   .marks { border-top: 1px dashed var(--hair-2); }
   .markrow { margin: 0 -10px; padding: 12px 10px; border-bottom: 1px dashed var(--hair); border-radius: 10px; transition: background-color .2s var(--ease); }
-  .markrow:hover { background: var(--surface); }
-  .markrow svg, .setrow svg.art { background: var(--surface); box-shadow: inset 0 0 0 1px var(--hair); transition: transform .3s var(--ease); }
+  .markrow:hover { background: var(--surface-2); }
+  .markrow svg, .setrow svg.art { background: var(--surface-2); transition: transform .3s var(--ease), background-color .2s var(--ease); }
+  .markrow:hover svg { background: var(--surface); }
   .markrow:hover svg { transform: scale(1.05); }
-  .art .ln { fill: rgba(242,232,218,.16); }
+  .art .ln { fill: color-mix(in srgb, var(--sky) 36%, white); }
   .setrow { border-bottom: 1px dashed var(--hair); }
-  .say select { background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23BDB0A0' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 12px; transition: box-shadow .2s var(--ease); }
+  .say select { background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%2345667A' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 12px; transition: box-shadow .2s var(--ease); }
   .say select:hover, .say input.pin:hover { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-ring); }
-  .tog { background: rgba(242,232,218,.2); transition: background-color .2s var(--ease), box-shadow .2s var(--ease); }
-  .tog::after { background: var(--cream); box-shadow: none; }
+  .tog { background: var(--hair-2); transition: background-color .2s var(--ease), box-shadow .2s var(--ease); }
+  .tog::after { background: var(--cream); box-shadow: var(--lift-1); }
   .tog[aria-checked="true"] { background: var(--accent); }
   .tog:hover { box-shadow: 0 0 0 4px var(--accent-ring); }
   .lockbox h3 { font-family: var(--book); font-weight: 600; }
-  .foot { padding: 16px 14px 24px 4px; border-top: 1px dashed var(--hair-2); }
+  .foot { padding: 16px 32px 24px 28px; border-top: 1px dashed var(--hair-2); }
 
   /* The page opened, each answer pinned to its mark. */
   .open { grid-template-columns: minmax(0, 1fr) minmax(280px, 420px); gap: 32px; padding: 28px max(24px, calc((100vw - 1320px) / 2)) 32px; }
   .open .seat { flex: 1; }
-  .pinned { border: 1px solid var(--hair-2); border-radius: 20px; background: var(--surface); }
+  .pinned { border: 0; border-radius: 20px; background: var(--surface); box-shadow: var(--lift-2); }
   .pinned header { border-bottom: 1px dashed var(--hair-2); } .pinned header b { font-size: 11px; font-weight: 500; color: var(--ink-2); }
   .prow { border-bottom: 1px dashed var(--hair); transition: color .2s var(--ease); }
   .prow:hover .dot { color: var(--accent); }
   .prow b { font-weight: 600; }
   .prow.sel p { font-family: var(--font); font-size: 16px; line-height: 24px; color: var(--ink); }
-  .pin { background: var(--cream); color: var(--bg); box-shadow: 0 0 0 2px var(--bg), 3px 3px 0 var(--accent); transition: transform .18s var(--ease), box-shadow .18s var(--ease); }
-  .pin:hover { transform: translate(0, calc(-100% - 4px)); box-shadow: 0 0 0 2px var(--bg), 5px 5px 0 var(--accent); }
-  .pin.sel { background: var(--accent); color: var(--bg); box-shadow: 0 0 0 2px var(--bg); }
-  .rail .pin { width: 10px; height: 10px; background: var(--accent); box-shadow: 0 0 0 2px #fff; }
+  .pin { background: var(--cream); color: var(--on-cream); box-shadow: 0 0 0 1.5px var(--ink), 3px 3px 0 var(--pink); transition: transform .18s var(--ease), box-shadow .18s var(--ease); }
+  .pin:hover { transform: translate(0, calc(-100% - 4px)); box-shadow: 0 0 0 1.5px var(--ink), 5px 5px 0 var(--pink); }
+  .pin.sel { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 2px #fff; }
+  .rail .pin { width: 10px; height: 10px; background: var(--pink); box-shadow: 0 0 0 2px #fff; }
 
   @media (max-width: 620px) { .now .body.pic { grid-template-columns: minmax(0, 1fr); } .now .snip { max-width: 240px; margin-top: 16px; } }
   @media (max-width: 900px) {
     /* A narrow window: the answers take the width, the camera is a small card over their bottom left corner. */
     .app { grid-template-columns: 12px minmax(0, 1fr) 12px; column-gap: 0; }
     .top { padding: 0 12px; }
-    .say { grid-column: 2; } .pane { padding-bottom: 196px; }
+    .say { grid-column: 2; margin: 12px 0; } .pane { padding: 24px 16px 196px; } .bar, .foot { padding-left: 16px; padding-right: 16px; }
     .rail { position: absolute; left: 20px; bottom: 20px; z-index: 4; width: 128px; padding: 0; }
     .rail .home::before, .rail .home::after, .rail .cap, .rail .under { display: none; }
     .rail .seat { padding: 6px; border-radius: 12px; }
     .rail .stage { flex: none; height: 150px; }
-    .rail .zoom svg { right: 4px; top: 4px; width: 22px; height: 22px; padding: 4px; box-shadow: 2px 2px 0 var(--accent); }
+    .rail .zoom svg { right: 4px; top: 4px; width: 22px; height: 22px; padding: 4px; box-shadow: 0 0 0 1px var(--hair-2), 2px 2px 0 var(--accent-soft); }
     .rail .pin { width: 7px; height: 7px; box-shadow: 0 0 0 1.5px #fff; }
     .open { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; padding: 12px; }
     .markrow { grid-template-columns: 80px 1fr; } .markrow span { grid-column: 2; }

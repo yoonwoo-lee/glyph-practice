@@ -50,12 +50,13 @@ answer is one hint, not the solution.
 ## Brand Commitments
 
 - The name Glyph and the logo: a G drawn as a pen ring with a bar.
-- The look follows a reference he sent on Dec 8 (a document-scanner site): a dark warm room,
-  a display serif for what leads, small mono labels, one orange accent, a camera card like a
-  viewfinder, buttons that answer the pointer. Earlier the same evening he tried and dropped a
-  flat blue look, a warm paper look and a corner-thumbnail layout; before that the page was sky
-  blue and pink.
-- Strong pink was too much for him.
+- Colors: sky blue `#45B6EC` with a soft pink glow, warm peach in place of the blue in
+  Humanities, white sheets, navy text. He has gone back to these every time another palette was
+  tried (grey, flat blue, warm paper, dark with orange, all in Dec 2026). Strong pink is too
+  much for him; pink fills stay pale.
+- Layout and manner follow a reference he sent on Dec 8 (a document-scanner site): the camera
+  as a tall card like a viewfinder beside the answers, a display serif for what leads, small
+  mono labels, controls that answer the pointer.
 
 ## Evidence on Hand
 
