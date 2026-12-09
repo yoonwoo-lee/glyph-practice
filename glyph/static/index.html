@@ -43,7 +43,7 @@
 
   /* The field: two still layers, sky and peach, and the peach one fades in for Humanities (a
      crossfade costs no repaint of the window). Over both, one soft pink glow from the bottom left. Nothing drifts. */
-  .app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: 100vh; min-height: 620px;
+  .app { display: grid; grid-template-columns: minmax(232px, 1fr) minmax(0, 880px) minmax(24px, 1fr); grid-template-rows: 64px minmax(0, 1fr); height: 100vh; min-height: 620px;
     position: relative; isolation: isolate; overflow: hidden;
     background:
       radial-gradient(46% 40% at 56% 3%, rgba(222,244,254,.88), transparent 72%),
@@ -60,8 +60,13 @@
       radial-gradient(54% 50% at 9% 90%, rgba(229,107,174,.74), rgba(229,107,174,.34) 46%, rgba(229,107,174,0) 80%),
       radial-gradient(34% 50% at 11% 50%, rgba(236,140,192,.44), rgba(236,140,192,0) 78%); }
 
-  /* ================= left: the sheet on the field ================= */
-  .eye { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 0 24px 24px; }
+  /* ================= answer first (Dec 8) =================
+     One column of answers in the middle of the field. The page view is small, in the corner
+     under the left edge, because the student is looking at the paper, not at a picture of it. */
+  .top { grid-column: 1 / -1; grid-row: 1; padding: 0 24px; }
+  .rail { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; min-height: 0; padding: 0 24px 24px; }
+  .rail .home { width: 100%; max-width: 232px; }
+  .seat { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
   .brand { display: flex; align-items: center; gap: 12px; min-height: 64px; flex-wrap: wrap; row-gap: 8px; }
   .brand .logo { width: 32px; height: 32px; border-radius: 8px; background: var(--paper); display: grid; place-items: center; flex: none; }
   .brand .logo svg { width: 20px; height: 20px; display: block; }
@@ -90,7 +95,7 @@
 
 
   /* The sheet, flattened, lying on the field. */
-  .stage { position: relative; flex: 1; min-height: 0; margin-top: 8px; }
+  .stage { position: relative; min-height: 0; }
   .stage::before { content: ""; position: absolute; inset: -9% -7%; pointer-events: none; opacity: 0; transition: opacity .4s var(--ease);
     background: radial-gradient(48% 46% at 50% 54%, rgba(229,107,174,.40), rgba(229,107,174,.14) 55%, rgba(229,107,174,0) 74%); }
   .stage.scanning::before { opacity: 1; }
@@ -135,6 +140,54 @@
 
   /* Under the sheet: what the app measured on this pass, and the one tool. */
   .under { display: flex; align-items: center; justify-content: flex-end; gap: 16px; margin-top: 16px; min-height: 32px; }
+
+  /* ---- where the page view sits ---- */
+  /* Small, in the corner: a tap opens it. No camera inset, no notes: the picture and Rotate. */
+  .rail .stage { height: 280px; }
+  .rail .stage::before { inset: -18% -40% -18% -30%; }
+  .rail .fit { box-shadow: 0 0 0 2px var(--paper), 0 14px 28px -12px var(--page-shadow); }
+  .rail .stage.scanning .fit { box-shadow: 0 0 0 2px var(--pink), 0 14px 28px -12px var(--page-shadow); }
+  .rail .under { justify-content: flex-start; margin-top: 12px; }
+  .rail .pip, .rail .empty, .rail .note, .slot .pip, .slot .empty, .slot .note, .slot .under, .slot .pins, .slot .stage::before { display: none; }
+  .zoom { display: none; position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+  .rail .zoom { display: block; }
+  .zoom svg { position: absolute; right: 6px; top: 6px; width: 24px; height: 24px; padding: 4px; border-radius: 6px; background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--hair-2); }
+  /* Large, in the opening, while the page is being put down: the camera, so the student can see the desk. */
+  .slot { width: min(560px, 100%); }
+  .slot .stage { height: min(300px, 38vh); }
+  .slot .fit { box-shadow: 0 0 0 1px var(--hair-2); border-radius: 12px; overflow: hidden; }
+  .hello:has(.slot:not(.hide)) { padding-bottom: 0; }
+  .hello:has(.slot:not(.hide)) > svg.gmark, .hello:has(.slot:not(.hide)) > .big, .hello:has(.slot:not(.hide)) > .textlink { display: none; }   /* one picture at a time */
+  /* Opened: the page as large as the window allows, each answer pinned to its mark, and the answers of this page beside it. */
+  .open { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 400px); gap: 24px; min-height: 0; padding: 0 24px 24px; }
+  .app.opened .rail, .app.opened .say { visibility: hidden; }
+  .open .home, .open .seat { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+  .open .stage { flex: 1; }
+  .pinned { display: flex; flex-direction: column; min-height: 0; background: var(--paper); border-radius: 16px; overflow: hidden; }
+  .pinned header { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 0 24px; border-bottom: 1px solid var(--hair); }
+  .pinned header b { font-size: 15px; font-weight: 500; }
+  .pinlist { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 24px 24px; scrollbar-width: thin; scrollbar-color: var(--hair-2) transparent; }
+  .prow { all: unset; box-sizing: border-box; display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 0 12px; width: 100%; padding: 16px 0; border-bottom: 1px solid var(--hair); cursor: pointer; }
+  .prow:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; border-radius: 4px; }
+  .prow .dot { height: 22px; display: grid; place-items: center; font-size: 18px; color: var(--ink-3); }
+  .prow b { display: block; font-weight: 500; color: var(--ink-2); }
+  .prow .on { display: block; font-size: 13px; line-height: 20px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .prow p { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .prow.sel { cursor: default; }
+  .prow.sel .dot { color: var(--pen); } .prow.sel b { color: var(--ink); }
+  .prow.sel p { font-family: var(--book); font-size: 18px; line-height: 28px; color: var(--ink); white-space: pre-line; overflow: visible; }
+  .prow.skel { cursor: default; } .prow.skel .bone { height: 16px; } .prow.skel .dot .bone { width: 18px; height: 18px; border-radius: 50%; } .prow.skel div .bone:first-child { width: 96px; margin-bottom: 12px; } .prow.skel div .bone:last-child { width: 80%; }
+  .pinnone { margin: 32px 0 0; font-size: 16px; line-height: 24px; color: var(--ink-2); }
+  .pinnone small { display: block; font-size: 14px; line-height: 20px; color: var(--ink-3); }
+  /* A pin: the mark's own picture, at the top right corner of the mark. A dot when the page is small. */
+  .pins { position: absolute; inset: 0; pointer-events: none; }
+  .pin { position: absolute; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); transform: translate(2px, calc(-100% - 2px)); width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; font-size: 16px;
+    background: var(--paper); color: var(--pen); box-shadow: 0 0 0 2px var(--pen), 0 6px 12px -6px rgba(6,42,64,.55); pointer-events: auto; cursor: pointer; }
+  .pin.sel { background: var(--pen); color: #fff; }
+  .pin:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .pinbox { position: absolute; left: calc(var(--x0) * 100% - 5px); top: calc(var(--y0) * 100% - 5px); width: calc(var(--w) * 100% + 10px); height: calc(var(--h) * 100% + 10px); border: 1.5px solid var(--pen); border-radius: 6px; }
+  .rail .pin { width: 8px; height: 8px; transform: translate(-50%, -50%); background: var(--pen); box-shadow: 0 0 0 1.5px var(--paper); pointer-events: none; }
+  .rail .pin svg, .rail .pinbox { display: none; }
   .read { display: flex; gap: 24px; min-width: 0; }
   .read div { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
   .read span { font-size: 12px; line-height: 16px; color: var(--on-field); }
@@ -144,8 +197,8 @@
   .tools button:hover, .sheet .acts button:hover, .mini:hover { background: var(--raised); }
   .tools button:active, .sheet .acts button:active, .mini:active { transform: scale(.98); }
 
-  /* ================= right: what it says ================= */
-  .say { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--paper); }
+  /* ================= the answers ================= */
+  .say { grid-column: 2; grid-row: 2; display: flex; flex-direction: column; min-width: 0; min-height: 0; margin-bottom: 24px; background: var(--paper); border-radius: 16px; overflow: hidden; }
   .bar { display: flex; align-items: center; column-gap: 24px; padding: 0 32px; min-height: 64px; border-bottom: 1px solid var(--hair); flex-wrap: wrap; }
   .seg { display: flex; gap: 24px; }
   .seg button { border: 0; background: none; padding: 0; height: 64px; font-size: 15px; font-weight: 500; color: var(--ink-3); display: inline-flex; align-items: center; gap: 8px; transition: color .15s var(--ease); }
@@ -352,12 +405,19 @@
 
   @media (max-width: 620px) { .now .body.pic { grid-template-columns: minmax(0, 1fr); } .now .snip { max-width: 240px; margin-top: 16px; } }
   @media (max-width: 900px) {
-    .app { grid-template-columns: 1fr; height: auto; }
-    .eye { height: 78vh; } .say { min-height: 80vh; } .bar, .pane, .foot { padding-left: 16px; padding-right: 16px; }
+    /* A narrow window: the answers take the width, the small page view floats over their bottom left corner. */
+    .app { grid-template-columns: 12px minmax(0, 1fr) 12px; }
+    .top { padding: 0 12px; }
+    .say { margin-bottom: 12px; } .bar, .pane, .foot { padding-left: 16px; padding-right: 16px; }
+    .pane { padding-bottom: 176px; }
+    .rail { position: absolute; left: 24px; bottom: 24px; z-index: 4; width: 112px; padding: 0; }
+    .rail .under { display: none; }
+    .rail .stage { height: 150px; }
+    .open { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; padding: 0 12px 12px; }
     .markrow { grid-template-columns: 80px 1fr; } .markrow span { grid-column: 2; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .stage.scanning .sweep, .stage.taking .sweep { opacity: 0; } }
-  @media print { .eye, .bar, .foot, .acts, .app::before, .app::after { display: none !important; } body, .app, .say { background: #fff; border: 0; margin: 0; } .app { display: block; height: auto; overflow: visible; } .sheet { border: 0; padding: 0; background: #fff; } .now { box-shadow: none; } }
+  @media print { .top, .rail, .open, .bar, .foot, .acts, .app::before, .app::after { display: none !important; } body, .app, .say { background: #fff; border: 0; margin: 0; } .app { display: block; height: auto; overflow: visible; } .sheet { border: 0; padding: 0; background: #fff; } .now { box-shadow: none; } }
 </style>
 </head>
 <body>
@@ -376,33 +436,40 @@
   </defs>
 </svg>
 
-<div class="app">
-  <!-- ============ left ============ -->
-  <section class="eye" aria-label="What __NAME__ sees">
-    <div class="brand">
+<div class="app" id="app">
+  <!-- ============ top: the name, the mode, what is going on ============ -->
+  <header class="brand top">
       <span class="logo"><svg class="gmark" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke-width="4.2" stroke-linecap="round"><path class="ring" d="M24.6 9.6A10.6 10.6 0 1 0 26.6 16"/><path class="bar" d="M26.6 16H17.4"/></g></svg></span>
       <span class="word">__NAME__</span>
       <div class="modes hide" id="modes" role="group" aria-label="Mode: which marks are in use"><span class="thumb"></span></div>
       <div class="state wait" id="state"><span class="lamp"></span><span id="stateText">Connecting</span></div>
-    </div>
-    <div class="stage" id="stage">
-      <div class="fit" id="fit">
-        <img id="view" alt="Live view of the paper">
-        <div class="clip"><div class="sweep"></div></div>
-        <svg class="hud" id="hud" aria-hidden="true"></svg>
-      </div>
-      <div class="empty hide" id="empty"><div><b>No sheet in view</b><span>Put your page under the camera. Keep all four corners in the picture.</span></div></div>
-      <div class="note hide" id="note"></div>
-      <button class="pip" id="pip" title="Swap the two pictures"><img id="pipImg" alt=""><span id="pipLabel">Camera</span></button>
-    </div>
-    <div class="under">
-      <div class="tools">
-        <button id="rotate" title="Turn the page if the text is sideways">Rotate</button>
-      </div>
-    </div>
-  </section>
+  </header>
 
-  <!-- ============ right ============ -->
+  <!-- ============ the page view. It lives in one of three places (see "where the page view sits"):
+       small here in the corner, large in the opening while the page is put down, or opened full size. ============ -->
+  <aside class="rail" aria-label="What __NAME__ sees"><div class="home" id="homeRail">
+    <div class="seat" id="seat">
+      <div class="stage" id="stage">
+        <div class="fit" id="fit">
+          <img id="view" alt="Live view of the paper">
+          <div class="clip"><div class="sweep"></div></div>
+          <svg class="hud" id="hud" aria-hidden="true"></svg>
+          <div class="pins" id="pins"></div>
+          <button class="zoom" id="zoom" type="button" title="Open your page" aria-label="Open your page, with each answer pinned to its mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M10 19H5v-5M19 5l-6 6M5 19l6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="empty hide" id="empty"><div><b>No sheet in view</b><span>Put your page under the camera. Keep all four corners in the picture.</span></div></div>
+        <div class="note hide" id="note"></div>
+        <button class="pip" id="pip" title="Swap the two pictures"><img id="pipImg" alt=""><span id="pipLabel">Camera</span></button>
+      </div>
+      <div class="under">
+        <div class="tools">
+          <button id="rotate" title="Turn the page if the text is sideways">Rotate</button>
+        </div>
+      </div>
+    </div>
+  </div></aside>
+
+  <!-- ============ the answers ============ -->
   <section class="say" aria-label="What __NAME__ says">
     <header class="bar">
       <div class="seg" role="tablist">
@@ -419,6 +486,7 @@
       <div class="intro" id="intro">
         <div class="fold" id="introTop"><div>
         <div class="hello">
+          <div class="home slot hide" id="homeSlot"></div>
           <svg class="gmark" id="helloLogo" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke-width="4.2" stroke-linecap="round"><path class="ring" d="M24.6 9.6A10.6 10.6 0 1 0 26.6 16"/><path class="bar" d="M26.6 16H17.4"/></g></svg>
           <svg class="art big hide" id="helloArt" viewBox="0 0 92 54" aria-hidden="true"></svg>
           <span id="helloLine">Put your page under the camera</span><small id="helloSub">Keep all four corners in view</small>
@@ -500,6 +568,15 @@
       <button class="btn" id="make">End session</button>
     </footer>
   </section>
+
+  <!-- ============ the page opened: each answer pinned to its mark ============ -->
+  <section class="open hide" id="open" aria-label="Your page, with each answer pinned to its mark">
+    <div class="home" id="homeOpen"></div>
+    <aside class="pinned">
+      <header><b id="pinHead">On this page</b><button class="mini" id="shut" type="button">Back to answers</button></header>
+      <div class="pinlist" id="pinList" aria-live="polite"></div>
+    </aside>
+  </section>
 </div>
 
 <script>
@@ -530,10 +607,13 @@ const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 function layout() {
   const stage = $('stage'), img = $('view'), fit = $('fit');
   const iw = img.naturalWidth, ih = img.naturalHeight; if (!iw || !ih) return;
-  const pad = 16, sw = stage.clientWidth - pad, sh = stage.clientHeight - pad;
+  const pad = seatNow === 'open' ? 16 : 2, narrow = stage.clientWidth < 160;
+  // In the corner the picture is as wide as the rail and as tall as that makes it, up to a limit.
+  stage.style.height = seatNow === 'rail' ? Math.round(Math.min(narrow ? 150 : 320, (stage.clientWidth - 2 * pad) * ih / iw) + 2 * pad) + 'px' : '';
+  const sw = stage.clientWidth - 2 * pad, sh = stage.clientHeight - 2 * pad;
   const k = Math.min(sw / iw, sh / ih), w = Math.round(iw * k), h = Math.round(ih * k);
   fit.style.width = w + 'px'; fit.style.height = h + 'px';
-  fit.style.left = Math.round(pad + (sw - w) / 2) + 'px'; fit.style.top = Math.round(pad + (sh - h) / 2) + 'px';
+  fit.style.left = Math.round(pad + (seatNow === 'rail' ? 0 : (sw - w) / 2)) + 'px'; fit.style.top = Math.round(pad + (seatNow === 'rail' ? sh - h : (sh - h) / 2)) + 'px';
   $('hud').setAttribute('viewBox', '0 0 ' + w + ' ' + h);
   if (last) draw(last);
 }
@@ -548,11 +628,12 @@ function draw(s) {
   if (key === shown) return; shown = key;      // nothing moved: leave the drawing (and its animation) alone
   hud.textContent = '';
   if (!W || !H) return;
+  const small = W < 300;      // the page view in the corner: corners and the mark, no words
   if (big === 'raw') {
     if (v.quad) {
       const pts = v.quad.map(([x, y]) => [x * W, y * H]);
       hud.append(svg('polygon', { class: 'sheet', points: pts.map(p => p.join(',')).join(' ') }));
-      pts.forEach(([x, y]) => hud.append(svg('circle', { class: 'sheet-dot', cx: x, cy: y, r: 6 })));
+      pts.forEach(([x, y]) => hud.append(svg('circle', { class: 'sheet-dot', cx: x, cy: y, r: small ? 3 : 6 })));
     }
     // What Glyph is tracking, where it lies on the desk: highlights, anything covering the sheet, the mark.
     const c = v.cam; if (!c) return;
@@ -564,7 +645,7 @@ function draw(s) {
       const q = at(c.box), state = v.box_state || 'new';
       const g = svg('g', state === 'new' ? {} : { class: 'lock' });
       g.append(svg('polygon', { class: 'mark ' + state, points: str(q) })); hud.append(g);
-      if (state !== 'new') {
+      if (state !== 'new' && !small) {
         const xs = q.map(p => p[0]), ys = q.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
         const word = state === 'reading' ? 'Reading' : 'Answered', tw = word.length * 7.2 + 14;
         const tx = Math.max(2, Math.min(x0 - 2, W - tw - 2)), ty = y0 > 30 ? y0 - 26 : y1 + 6;
@@ -580,7 +661,8 @@ function draw(s) {
   const has = v.phase !== 'settling' && v.phase !== 'moving';   // the sheet is locked on
   const frame = svg('g', has && !locked ? { class: 'lock' } : {});
   locked = has;
-  brackets(frame, 9, 9, W - 9, H - 9, 26, 'corner' + (has ? '' : ' loose')); hud.append(frame);
+  const edge = small ? 5 : 9;
+  brackets(frame, edge, edge, W - edge, H - edge, small ? 12 : 26, 'corner' + (has ? '' : ' loose')); hud.append(frame);
   (v.highlights || []).forEach(h => { const [x0, y0, x1, y1] = px(h.box);
     hud.append(svg('rect', { class: 'hl', x: x0 - 3, y: y0 - 3, width: x1 - x0 + 6, height: y1 - y0 + 6, rx: 3, stroke: HL[h.color] || '#676C74' })); });
   (v.covers || []).forEach(b => { const [x0, y0, x1, y1] = px(b);
@@ -595,7 +677,8 @@ function draw(s) {
     const state = v.box_state || 'new';
     if (state === 'new') hud.append(svg('rect', { class: 'mark new', x: x0, y: y0, width: x1 - x0, height: y1 - y0 }));
     else {
-      const g = svg('g', { class: 'lock' }); brackets(g, x0, y0, x1, y1, 16, 'mark ' + state); hud.append(g);
+      const g = svg('g', { class: 'lock' }); brackets(g, x0, y0, x1, y1, small ? 8 : 16, 'mark ' + state); hud.append(g);
+      if (small) return;
       const word = state === 'reading' ? 'Reading' : 'Answered', tw = word.length * 7.2 + 14;
       const tx = Math.max(2, Math.min(x0 - 2, W - tw - 2)), ty = y0 > 30 ? y0 - 26 : y1 + 6;
       const tag = svg('g', { class: 'tag ' + state });
@@ -603,6 +686,81 @@ function draw(s) {
       const t = svg('text', { x: tx + 7, y: ty + 14.5 }); t.textContent = word; tag.append(t); hud.append(tag);
     }
   }
+}
+
+/* ---------- where the page view sits ----------
+   "rail": small, in the corner, once Glyph has the page. "slot": large, in the opening, while
+   the page is being put down (the camera picture, so the desk can be seen). "open": full size,
+   after a tap on the small one, with each answer pinned to its mark. It is one element, moved. */
+let seatNow = 'rail', seatWant = 'rail', seatSince = 0, seatSet = false, opened = false, pinSel = 0, pinsKey = '';
+function setView(which) {
+  big = which; const other = which === 'page' ? 'raw' : 'page';
+  feeds.view = which; feeds.pipImg = other;
+  $('pipLabel').textContent = other === 'raw' ? 'Camera' : 'Page';
+  shown = ''; pinsKey = '';
+}
+function seatTo(where) {
+  if (where === seatNow) return;
+  seatNow = seatWant = where;
+  $({ rail: 'homeRail', slot: 'homeSlot', open: 'homeOpen' }[where]).append($('seat'));
+  $('homeSlot').classList.toggle('hide', where !== 'slot');
+  $('open').classList.toggle('hide', where !== 'open'); $('app').classList.toggle('opened', where === 'open');
+  shown = ''; pinsKey = ''; layout();
+}
+function chooseSeat(s, atOnce) {
+  const p = (s.view || {}).phase || 'none', marking = !!s.busy && s.reading !== 'page';
+  const settingUp = p === 'none' || p === 'held' || p === 'settling';
+  const mustLeave = seen || marking || tabNow !== 'feed';     // the opening is not on show: the picture cannot sit in it
+  let want = opened ? 'open' : mustLeave ? 'rail' : p === 'moving' ? (seatNow === 'open' ? 'rail' : seatNow) : settingUp ? 'slot' : 'rail';
+  if (want !== seatNow) {
+    if (want !== seatWant) { seatWant = want; seatSince = performance.now(); }
+    // A sheet lost for a moment, or found for a moment, does not send the picture back and forth.
+    const wait = (atOnce || !seatSet || opened || seatNow === 'open' || mustLeave) ? 0 : want === 'slot' ? 1200 : 300;
+    if (performance.now() - seatSince >= wait) seatTo(want);
+  } else seatWant = want;
+  seatSet = true;
+  // Which picture: the camera while the page is put down or gone, the flattened page otherwise.
+  // Opened, the student chooses (the small picture in its corner swaps the two).
+  if (seatNow !== 'open') { const auto = seatNow === 'slot' || p === 'none' ? 'raw' : 'page'; if (big !== auto) setView(auto); }
+}
+function openPage() { opened = true; if (last && ((last.view || {}).phase || 'none') !== 'none') setView('page'); if (last) showStatus(last); $('shut').focus(); }
+function shutPage() { if (!opened) return; opened = false; if (last) showStatus(last); $('zoom').focus(); }
+
+/* The answers of the sheet under the camera, each at its mark. Small: dots. Opened: the mark's
+   picture in a ring, the chosen one filled, and its answer written out beside the page. */
+const placed = () => [current].concat(past).filter(e => e && (e.meta || {}).at && e.kind !== 'error');
+function showPins(s) {
+  const v = s.view || {}, pg = s.page_no, marking = !!s.busy && s.reading !== 'page', isOpen = seatNow === 'open';
+  const on = big === 'page' && (v.phase || 'none') !== 'none' && seatNow !== 'slot';
+  const list = on ? placed().filter(e => !pg || !e.meta.page || e.meta.page === pg) : [];
+  if (!list.some(e => e.id === pinSel)) pinSel = list.length ? list[0].id : 0;
+  const key = JSON.stringify([seatNow, pg, pinSel, marking, (s.pages || []).length, list.map(e => [e.id, e.meta.at])]);
+  if (key === pinsKey) return; pinsKey = key;
+  const box = $('pins'); box.textContent = '';
+  list.slice().reverse().forEach(e => {      // the newest on top
+    const [x0, y0, x1, y1] = e.meta.at, sel = isOpen && e.id === pinSel;
+    if (sel) { const o = el('span', 'pinbox'); o.style.setProperty('--x0', x0); o.style.setProperty('--y0', y0); o.style.setProperty('--w', x1 - x0); o.style.setProperty('--h', y1 - y0); box.append(o); }
+    const b = el('button', 'pin' + (sel ? ' sel' : '')); b.type = 'button'; b.tabIndex = isOpen ? 0 : -1;
+    b.style.setProperty('--x', x1); b.style.setProperty('--y', y0);      // at the corner of the mark, so the mark itself stays in view
+    b.title = nameOf(e); b.setAttribute('aria-label', nameOf(e) + ((e.meta.target && ': ' + e.meta.target) || ''));
+    b.append(icon(iconOf(e))); b.onclick = () => pickPin(e.id); box.append(b);
+  });
+  if (!isOpen) return;
+  $('pinHead').textContent = (s.pages || []).length > 1 && pg ? 'On page ' + pg : 'On this page';
+  const rows = $('pinList'); rows.textContent = '';
+  if (marking) { const r = el('div', 'prow skel'), d = el('span', 'dot'), t = el('div'); d.append(el('i', 'bone')); t.append(el('i', 'bone'), el('i', 'bone')); r.append(d, t); r.setAttribute('aria-hidden', 'true'); rows.append(r); }
+  if (!list.length && !marking) { const n = el('p', 'pinnone', big === 'page' && (v.phase || 'none') !== 'none' ? 'Nothing is pinned on this page yet' : 'Put your page under the camera'); n.append(el('small', '', big === 'page' && (v.phase || 'none') !== 'none' ? 'Draw a mark and its answer is pinned to it' : 'Answers are pinned to the page once it is in view')); rows.append(n); }
+  list.forEach(e => {
+    const m = e.meta, sel = e.id === pinSel, r = el('button', 'prow ' + e.kind + (sel ? ' sel' : '')), d = el('span', 'dot'), t = el('div');
+    r.type = 'button'; r.dataset.id = e.id; r.setAttribute('aria-pressed', String(sel)); d.append(icon(iconOf(e)));
+    t.append(el('b', '', TERMED.includes(e.kind) && m.target ? m.target : nameOf(e)));
+    if (m.target && !TERMED.includes(e.kind)) t.append(el('span', 'on', 'About ' + m.target));
+    t.append(el('p', '', e.body)); r.append(d, t); r.onclick = () => pickPin(e.id); rows.append(r);
+  });
+}
+function pickPin(id) {
+  pinSel = id; pinsKey = ''; if (last) showPins(last);
+  const r = $('pinList').querySelector('[data-id="' + id + '"]'); if (r) r.scrollIntoView({ block: 'nearest' });
 }
 
 /* ---------- status ---------- */
@@ -644,6 +802,7 @@ function showStatus(s) {
   const taking = !!s.busy && s.reading === 'page', marking = !!s.busy && !taking;
   $('state').className = 'state ' + (marking ? 'busy' : (watching || taking) ? '' : 'wait');
   $('stateText').textContent = marking ? 'Reading your mark' : taking ? 'Taking in the page' : (SAY[s.text] || s.text);
+  chooseSeat(s);
   showGuide(v, taking);
   $('stage').classList.toggle('scanning', marking && big === 'page');
   $('stage').classList.toggle('taking', taking && big === 'page');
@@ -653,6 +812,7 @@ function showStatus(s) {
   $('nowWord').textContent = current ? 'Latest answer' : 'First answer';
   $('introTop').classList.toggle('gone', seen || marking);   // the headline steps aside as soon as a read starts
   $('empty').classList.toggle('hide', !(v.phase === 'none' && big === 'page'));
+  showPins(s);
   const pages = s.pages || [];
   const notes = [];
   if (v.phase && v.phase !== 'none' && !s.page_found) notes.push('No sheet outline found, so the whole picture is being read. A darker desk helps.');
@@ -876,12 +1036,14 @@ function showShelf() {
 }
 
 function addEvent(e, fresh) {
-  seen = true; $('introTop').classList.add('gone'); $('intro').classList.add('done'); footShow();
+  seen = true; if (seatNow === 'slot') seatTo('rail'); pinsKey = '';
+  $('introTop').classList.add('gone'); $('intro').classList.add('done'); footShow();
   if (ANSWERS.includes(e.kind)) {
     if (current) past.unshift(current);
     current = e; showPast(); $('now').classList.remove('hide'); $('nowHead').classList.remove('hide'); $('nowWord').textContent = 'Latest answer'; showNow(e, fresh);
     if (e.kind !== 'error') answers++;
     if (fresh) $('feed').scrollTo({ top: 0, behavior: 'smooth' });
+    if (fresh && (e.meta || {}).at) pinSel = e.id;      // opened: the newest answer is the one on show
   } else if (e.kind === 'highlight') {
     const c = e.meta.color || 'yellow';
     (hl[c] = hl[c] || { label: e.body, ids: [] }).ids.push(e.meta.highlight_id);
@@ -928,6 +1090,7 @@ function tab(which) {
     $(t).classList.toggle('on', which === pane); $(t).setAttribute('aria-selected', String(which === pane)); $(pane).classList.toggle('hide', which !== pane);
   }
   tabNow = which; footShow();
+  if (last) { chooseSeat(last, true); draw(last); showPins(last); }
   if (which === 'settings') loadSettings();
 }
 /* The bottom bar holds the one thing left to do on a screen, so it shows only where there is one:
@@ -1028,12 +1191,7 @@ $('view').addEventListener('load', () => { const k = $('view').naturalWidth + 'x
 window.addEventListener('resize', layout);
 pump('view'); pump('pipImg');
 
-function view(which) {
-  big = which; const other = which === 'page' ? 'raw' : 'page';
-  feeds.view = which; feeds.pipImg = other;
-  $('pipLabel').textContent = other === 'raw' ? 'Camera' : 'Page';
-  shown = ''; if (last) showStatus(last);
-}
+function view(which) { setView(which); if (last) showStatus(last); }
 async function build() {
   const b = $('make'), b2 = $('make2'); b.disabled = b2.disabled = true; b.textContent = b2.textContent = 'Building your study guide';
   tab('guide');
@@ -1057,7 +1215,15 @@ $('tLegend').onclick = () => tab('legend');
 $('tSettings').onclick = () => tab('settings');
 $('allMarks').onclick = () => tab('legend');
 $('pip').onclick = () => view(big === 'page' ? 'raw' : 'page');
-$('rotate').onclick = () => fetch('/api/rotate', {method: 'POST'});
+$('rotate').onclick = () => {
+  fetch('/api/rotate', {method: 'POST'});
+  // The picture turns a quarter (its top edge goes to the left): the pins turn with it.
+  [current].concat(past).forEach(e => { const a = e && e.meta && e.meta.at; if (a) e.meta.at = [a[1], 1 - a[2], a[3], 1 - a[0]]; });
+  pinsKey = ''; if (last) showPins(last);
+};
+$('zoom').onclick = openPage; $('shut').onclick = shutPage;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && opened) shutPage(); });
+new ResizeObserver(layout).observe($('stage'));
 $('make').onclick = build; $('make2').onclick = build;
 $('print').onclick = () => window.print();
 $('copy').onclick = async () => {

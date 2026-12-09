@@ -54,7 +54,7 @@ from .page import (
     page_matrix,
     warp_page,
 )
-from .session import Session
+from .session import Session, quarter_turn
 
 log = logging.getLogger("glyph")
 
@@ -517,6 +517,7 @@ class Engine:
             self._want_full = "you asked"
         for _ in range(turned % 4):
             self.store.turn()  # the sheets seen so far are remembered the way the view is turned
+            self.session.turn_marks()  # and so is where each answered mark is
         if merge:
             self._merge_into(merge)
 
@@ -1012,6 +1013,7 @@ class Engine:
             "t_seen": self._fresh_since if (not full and self._fresh_since) else now,
             "t_sent": now,
             "page_no": self.store.page_no,
+            "turns": self._publish_turns,
         }
         self._fresh_since = None
         self._pool.submit(self._run_job, job)
@@ -1192,7 +1194,7 @@ class Engine:
                 self.session.add_event(
                     t["action"], title, body, target=t["target"], symbol=t.get("symbol"),
                     seconds=timing["total_s"], model_seconds=timing["model_s"], snip=self._snip(job, t["action"]),
-                    page=job.get("page_no"), **extra
+                    at=self._mark_at(job, t["action"]), page=job.get("page_no"), **extra
                 )
                 shown += 1
 
@@ -1225,6 +1227,25 @@ class Engine:
                 # Nothing recognised yet: keep this ink marked as new for a while,
                 # in case it was a symbol caught half-drawn.
                 self.pending.append((job["fresh"], now, job["strength"]))
+
+    def _mark_at(self, job: dict, action: str) -> Optional[List[float]]:
+        """Where on the page picture the answered mark is: [x0, y0, x1, y1], each 0 to 1.
+
+        The web page pins each answer to its mark with this (Dec 8). Only for a look at new
+        ink: a read of the whole sheet does not say where each mark is. If the view was turned
+        with Rotate while the model was answering, the place is turned with it.
+        """
+        fresh = job.get("fresh")
+        if job.get("full") or fresh is None:
+            return None
+        mark = pick_mark(fresh, action) or job.get("box")
+        if mark is None:
+            return None
+        ph, pw = job["page"].shape[:2]
+        at = [min(1.0, max(0.0, mark[0] / pw)), min(1.0, max(0.0, mark[1] / ph)), min(1.0, max(0.0, mark[2] / pw)), min(1.0, max(0.0, mark[3] / ph))]
+        for _ in range((self._publish_turns - job.get("turns", self._publish_turns)) % 4):
+            at = quarter_turn(at)
+        return [round(float(v), 4) for v in at]
 
     def _snip(self, job: dict, action: str = "") -> Optional[int]:
         """A close picture of the one mark that was just answered, for its card.

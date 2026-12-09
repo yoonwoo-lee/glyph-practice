@@ -9,6 +9,13 @@ from pathlib import Path
 from typing import List, Optional
 
 
+def quarter_turn(at: List[float]) -> List[float]:
+    """A place on the page picture, [x0, y0, x1, y1] each 0 to 1, after one quarter turn of the
+    picture the way Rotate turns it (np.rot90: the top edge goes to the left)."""
+    x0, y0, x1, y1 = at
+    return [round(y0, 4), round(1.0 - x1, 4), round(y1, 4), round(1.0 - x0, 4)]
+
+
 class Session:
     def __init__(self, root: Path) -> None:
         self.dir = Path(root) / time.strftime("%Y-%m-%d_%H%M%S")
@@ -46,6 +53,18 @@ class Session:
     def events_of(self, *kinds: str) -> List[dict]:
         with self._lock:
             return [e for e in self._events if e["kind"] in kinds]
+
+    def turn_marks(self) -> None:
+        """The page view was turned a quarter (Rotate): turn where each answered mark is with it."""
+        with self._lock:
+            for e in self._events:
+                if e["meta"].get("at"):
+                    e["meta"]["at"] = quarter_turn(e["meta"]["at"])
+            snapshot = list(self._events)
+        try:
+            (self.dir / "events.json").write_text(json.dumps(snapshot, indent=2, ensure_ascii=False), encoding="utf-8")
+        except OSError:
+            pass
 
     def relabel_page(self, was: int, now: int) -> None:
         """Answers filed under page `was` belong to page `now` (the same sheet, told apart twice)."""

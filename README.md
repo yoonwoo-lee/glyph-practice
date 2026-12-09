@@ -82,10 +82,12 @@ with fake answers so everything else can still be tested.
 3. Get the whole sheet in the picture. If the mount is not tall enough, use the phone's **0.5x lens**:
    click the Video (camera) icon in the Mac's menu bar while Glyph runs, turn Center Stage off, and
    pick 0.5x. All four corners should show, with some desk around them, and the text should be sharp.
-4. In the browser, click **Camera**. The sheet should have a white outline with a pink dot on each
-   corner. Click **Page**: you should see the sheet flat, with blue corner brackets once it is locked
-   on. If the text is sideways or upside down, click **Rotate** until it is upright
-   (Glyph remembers the turn for the next start).
+4. In the browser, the camera picture shows large while you put the page down. Once Glyph has the
+   sheet, the picture moves to the bottom left corner as a small flat view of the page, with blue
+   corner brackets when it is locked on. If the text is sideways or upside down, click **Rotate**
+   under it until it is upright (Glyph remembers the turn for the next start). Click the small
+   page to open it full size: each answer is pinned to its mark, and the small picture in its
+   corner swaps between the page and the camera. **Back to answers** (or Esc) closes it.
 5. A new sheet is read once in full as soon as it is steady, so marks already on it get answered.
    Then try each mark from the table above. **Lift your hand off the sheet** after drawing. A pink
    frame labelled "Reading" closes on the mark and a pink bar sweeps the page; the frame turns blue
@@ -194,7 +196,7 @@ python -m tests.test_tools
   sheet, model errors, the "keep going" card, the boxes on the camera view.
 - `test_rough` (9): the same flow on a worse camera: lamp on one side, glare, soft focus, a dim room,
   a tilted camera, sensor grain and flicker.
-- `test_tools` (64): model fallbacks and usage limits, choosing the camera, a wooden desk with a
+- `test_tools` (65): model fallbacks and usage limits, choosing the camera, a wooden desk with a
   shadow, gray clothing beside the sheet, a bare desk, a sliding or turned sheet, shadows, blank or
   dark views, a mark answered once and a second mark answered again, the check mark (verdict, a
   second try, a check drawn before the sheet was taken in, a sheet covered in ticks), a sheet in a

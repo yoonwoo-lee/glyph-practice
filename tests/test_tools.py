@@ -1230,6 +1230,40 @@ def test_settings_page_changes_take_effect_are_saved_and_lock_with_a_pin():
     assert r.json()["settings"]["locked"] is False and client.post("/api/settings", json={"set": {"off": []}}).status_code == 200
 
 
+# ---- Dec 8: the page opened, each answer pinned to its mark -----------------------------------
+
+
+def test_an_answer_remembers_where_its_mark_is_and_turns_with_the_view():
+    """The web page pins each answer to its mark: the answer carries the mark's place on the
+    page picture, and Rotate turns that place with the picture."""
+    from glyph.session import quarter_turn
+
+    page = demo.base_page()
+    scene0 = demo.desk_scene(page)
+    demo.draw_spark(page, (650, 960), 28)  # in the blank foot of the sheet
+    engine, session, show = _stepper()
+    show(scene0, 4)
+    show(demo.desk_scene(page), 6)
+    events = session.events_of("hint")
+    assert len(events) == 1 and events[0]["meta"].get("at"), kinds(session)
+    x0, y0, x1, y1 = events[0]["meta"]["at"]
+    cx, cy = 650 / demo.PAGE_W, 960 / demo.PAGE_H
+    assert x0 < cx < x1 and y0 < cy < y1, events[0]["meta"]["at"]
+    assert x1 - x0 < 0.2 and y1 - y0 < 0.2, "the place of the one mark, not of the whole page"
+    # One quarter turn: the top edge of the picture goes to the left.
+    engine.rotate()
+    show(demo.desk_scene(page), 2)
+    x0, y0, x1, y1 = session.events_of("hint")[0]["meta"]["at"]
+    assert x0 < cy < x1 and y0 < 1 - cx < y1, (session.events_of("hint")[0]["meta"]["at"], cy, 1 - cx)
+    at = [0.1, 0.2, 0.3, 0.6]
+    turned = at
+    for _ in range(4):
+        turned = quarter_turn(turned)
+    assert all(abs(a - b) < 1e-6 for a, b in zip(at, turned)), turned  # four quarter turns: back where it was
+    # A read of the whole sheet does not say where each mark is: no place, so no pin.
+    assert engine._mark_at({"full": True, "fresh": None}, "hint") is None
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 if __name__ == "__main__":

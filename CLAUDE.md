@@ -93,6 +93,25 @@ The README covers how to run it; this file covers the why and the plan.
   outline of the guide (`#guideSkel`), shown only when the build takes longer than 150 ms. "Reading
   your mark" stays as the words beside the heading; the line down the sheet stays. The same day he
   asked whether side by side is the best layout: answered with options, nothing built (see HANDOFF).
+- **Dec 8, 19:16 to 20:00, "answer first" (branch `answer-first`, cut from `unslop`; he has not seen
+  it). This replaces side by side.** Of the three layouts offered he was between 1 (answer first)
+  and 2 (page first) and asked to be helped to pick: layout 1, with layout 2 one tap away. He
+  said "sure". The answers are one white sheet in the middle of the field (880 px at most). The
+  name, the mode switch and the status are a row across the top. The page view is one element
+  (`#seat`) that is moved between three places (`seatTo`, `chooseSeat` in `index.html`):
+  **slot**, large in the opening while the page is put down, showing the camera so the desk can
+  be seen (in place of the logo); **rail**, small in the bottom left corner once Glyph has the
+  sheet, showing the flattened page, with Rotate under it and a dot at each answered mark;
+  **open**, full size after a tap on the small one, with a pin at each answered mark and the
+  answers of that sheet beside it (the chosen one written out, the others one line each; a pin
+  or a row chooses; "Back to answers" or Esc closes). The camera inset and its swap are only in
+  the open view. A sheet lost or found for a moment does not move the picture (1.2 s and 0.3 s).
+  For the pins every answer to a mark now carries `at`, the mark's place on the page picture
+  ([x0, y0, x1, y1], 0 to 1; `Engine._mark_at`, from `pick_mark`), and Rotate turns it
+  (`Session.turn_marks`, `quarter_turn`; the page turns its own copy on the click). A read of the
+  whole sheet gives no `at`, so no pin. Under 900 px wide the small page floats over the bottom
+  left of the answers. Colors, type, the card, the skeletons, the opening lines, Settings and the
+  bottom bar are as on `unslop`. 95 checks (21 + 9 + 65).
 - **Look:** a light sky blue `#45B6EC`, white `#FCFFFF` and hot pink `#D83995` (from Yoon Woo's reference,
   Nov 19; he asked for the blue lighter than the reference's `#0593C6`, which now only adds depth in one corner).
   The colors must **blend**: one field of sky blue with a pink bloom runs behind the whole window, and
@@ -187,7 +206,7 @@ Walk Skylar through these in order, checking each one works before moving on.
    demo sheets to live Gemini and spends requests: `--demo --mock` is the free one.)
    Needs Python 3.9+.
 5. **Run the checks:** `source venv/bin/activate && python -m tests.test_pipeline` → all 21 should pass.
-   (Two more suites: `python -m tests.test_rough` and `python -m tests.test_tools`; 94 checks in total.
+   (Two more suites: `python -m tests.test_rough` and `python -m tests.test_tools`; 94 checks in total, 95 on `answer-first`.
    Run them one after another: run together they starve each other and miss their timing.)
 6. **Read the code** in the order of the "How it works" table below, so he understands the pipeline.
 7. **Optional camera test:** `bash start.sh --list-cameras`, open `camera_check/` to find his camera
