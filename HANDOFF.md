@@ -14,6 +14,24 @@ Entry format: date, who, then short bullets under **Done**, **Found** (bugs, sur
 
 ---
 
+## 2026-12-08 (21:45), Yoon Woo's Claude
+
+**Done.** Branch `claude-look` (commit `26c8af3`), cut from `product-look`, not merged. He saw the
+flat look and said it "still feels very AIy... Make it like Claude looking". Restyled as a
+direction, not a copy (Glyph keeps its name and logo): warm off-white everywhere, the left half
+a shade deeper, Newsreader back for what Glyph says, clay for Glyph at work, pen blue for the
+student's mark, white cards with a hairline. Only the stylesheet of `index.html` changed; the
+list is under "Dec 8, 21:05" in that branch's `CLAUDE.md`. 94 checks pass; every screen seen in
+a browser on `--demo --mock`, both modes.
+
+**Found.** Three look branches now sit unmerged beside `unslop`: `answer-first` (layout, not
+liked), `product-look` (flat sky and peach, "still AIy"), `claude-look` (this one).
+
+**Need from the other side.**
+[done] Yoon Woo: run `product-look` and say whether this look is the one (no: see above).
+[open] Yoon Woo: run `claude-look` and say whether this look is the one; then which branch is
+merged into `main`. The older items below stay open.
+
 ## 2026-12-08 (21:30), Yoon Woo's Claude
 
 **Done.** Branch `product-look` (commit `8f6fd07`), cut from `unslop`, not merged. He ran
@@ -29,8 +47,8 @@ screen seen in a browser on `--demo --mock`, both modes.
 
 **Need from the other side.**
 [done] Yoon Woo: run `answer-first` and say whether it replaces `unslop` (no: side by side stays).
-[open] Yoon Woo: run `product-look` and say whether this look is the one; then which branch is
-merged into `main`. The older items below stay open.
+[done] Yoon Woo: say whether this look is the one (no, "still feels very AIy": see the entry
+above). The older items below stay open.
 
 ## 2026-12-08 (20:00), Yoon Woo's Claude
 
