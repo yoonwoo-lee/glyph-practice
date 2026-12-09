@@ -112,6 +112,23 @@ The README covers how to run it; this file covers the why and the plan.
   on the field. The page view has a neutral shadow. Kept: the layout, every word on the page,
   the one-thing opening, the skeletons, the letter-by-letter writing, the hand-drawn mark icons,
   Settings. Only `index.html` changed (its stylesheet); `tune.html` is untouched. 94 checks.
+- **Dec 8, 21:05, the flat look "still feels very AIy": "Make it like Claude looking try that"
+  (branch `claude-look`, cut from `product-look`; he has not seen it). Where this differs from
+  the entry above, this one holds.** Taken as a direction, not a copy: Glyph keeps its own name
+  and logo. Everything sits on warm off-white (`--bg` `#FAF8F3`); the left half is a shade
+  deeper (`--field` `#F1EEE6`, a little warmer in Humanities, `#F6E9DD`, crossfaded), with a
+  hairline between the halves. Text is warm near-black (`--ink` `#1F1D1A`). **Newsreader is
+  back** for what Glyph says (answers at one weight, the first sentence in ink and the rest a
+  step quieter), the opening line, the name and the study guide's headings; Archivo for the
+  interface. **Two small colors, one job each:** clay (`--accent` `#C4623E`) is Glyph at work
+  (the edge and line on the sheet while a mark is read, the "Reading" label, the status dot, the
+  caret, the bar of the logo); pen blue (`--pen` `#35609F`) is the student's mark (the icon in
+  a tag, the legend pictures, the underline on a looked-up word, the places a word was found).
+  The spark is never drawn in clay: an orange starburst is Claude's own mark. The newest answer
+  and the study guide are white cards with a hairline and a soft neutral shadow, 16px corners.
+  Tabs are quiet words, the current one on a pale pill; the bar has no line under it. The
+  primary button is near-black with off-white text. The old `--sky*` names remain as warm
+  greys. Only the stylesheet of `index.html` changed. 94 checks.
 - **Look:** a light sky blue `#45B6EC`, white `#FCFFFF` and hot pink `#D83995` (from Yoon Woo's reference,
   Nov 19; he asked for the blue lighter than the reference's `#0593C6`, which now only adds depth in one corner).
   The colors must **blend**: one field of sky blue with a pink bloom runs behind the whole window, and
