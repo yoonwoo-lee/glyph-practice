@@ -14,6 +14,24 @@ Entry format: date, who, then short bullets under **Done**, **Found** (bugs, sur
 
 ---
 
+## 2026-12-08 (21:30), Yoon Woo's Claude
+
+**Done.** Branch `product-look` (commit `8f6fd07`), cut from `unslop`, not merged. He ran
+`answer-first` and said "this one is not that good", then asked for the whole page to "look less
+AI... professional like an actual product. Change colors if you have to". Side by side again,
+restyled flat: one solid color on the left (sky for STEM, peach for Humanities), white on the
+right, navy text, pink for the pen only, one typeface (Archivo), 1px lines, a solid navy primary
+button. No gradients, glows, colored shadows or serif. Only the stylesheet of `index.html`
+changed; the list is under "Dec 8, 20:51" in that branch's `CLAUDE.md`. 94 checks pass; every
+screen seen in a browser on `--demo --mock`, both modes.
+
+**Found.** `answer-first` is left as it is (the pins on the opened page live only there).
+
+**Need from the other side.**
+[done] Yoon Woo: run `answer-first` and say whether it replaces `unslop` (no: side by side stays).
+[open] Yoon Woo: run `product-look` and say whether this look is the one; then which branch is
+merged into `main`. The older items below stay open.
+
 ## 2026-12-08 (20:00), Yoon Woo's Claude
 
 **Done.** Branch `answer-first` (commit `2554d89`), cut from `unslop`, not merged. He was between
@@ -32,8 +50,8 @@ the answer (the outline is held steady, so it should), and how the small page re
 
 **Need from the other side.**
 [done] Yoon Woo: which layout to build (layout 1, see above).
-[open] Yoon Woo: run `answer-first` and say whether it replaces `unslop`; then whether that
-branch is merged into `main`. The older items below stay open.
+[done] Yoon Woo: run `answer-first` (he did, and did not like it: see the entry above). The
+older items below stay open.
 
 ## 2026-12-08 (19:30), Yoon Woo's Claude
 
