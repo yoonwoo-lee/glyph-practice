@@ -14,6 +14,23 @@ Entry format: date, who, then short bullets under **Done**, **Found** (bugs, sur
 
 ---
 
+## 2026-12-08 (17:00), Yoon Woo's Claude
+
+**Done.** Branch `unslop` (commit `a584284`), not merged, built while Yoon Woo was out. A
+**Settings** tab for parents (marks on or off, level, answer language, keep-going reminder, start
+mode, a PIN lock; saved in `sessions/settings.json`), and an opening that follows the real state
+with one next step and three steps of progress. Written up under "Dec 8" in that branch's
+`CLAUDE.md` and in the README. 94 checks pass (five new); clicked through in a browser on
+`--demo --mock`, PIN lock and restart included.
+
+**Found.** Level and answer language only change the instructions sent to the model: they have
+never been sent to live Gemini. A mark that is turned off gets no answer and no message, so a
+student who draws it is not told why.
+
+**Need from the other side.**
+[open] Yoon Woo: `git pull` on `unslop` and try the Settings tab; with a key, try Level and Answer
+language on one real mark. Still open from Dec 7: whether `unslop` is merged into `main`.
+
 ## 2026-12-07 (19:55), Yoon Woo's Claude
 
 **Done.** Branch `unslop` (commit `f2ef5c4`), not merged. Yoon Woo ran the unslop look on his
