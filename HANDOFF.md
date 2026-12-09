@@ -14,6 +14,32 @@ Entry format: date, who, then short bullets under **Done**, **Found** (bugs, sur
 
 ---
 
+## 2026-12-08 (21:50), Yoon Woo's Claude
+
+**Done.** Branch `impeccable` (commit `45c7412`), cut from `unslop`, not merged. He confirmed the
+normal look is "the pink and blue one" and asked to set up Impeccable (impeccable.style, a
+design skill, Apache 2.0). Installed in the project: `.claude/skills/impeccable`,
+`.claude/agents/impeccable-*.md`, `.impeccable/config.json`, and `PRODUCT.md` (he confirmed its
+two key facts). He chose "Fix what looks AI", keeping pink and blue: the skill's craft floor
+was applied to `index.html` (no gradient edges or colored glows on the cards, neutral shadows,
+one typeface at fixed sizes, small fixes). The list is under "Dec 8, 21:18" in that branch's
+`CLAUDE.md`. 94 checks pass; every screen seen in a browser on `--demo --mock`.
+
+**Found.**
+- The cloud workspace cannot reach impeccable.style, so `npx impeccable install` failed there;
+  the skill was copied from its GitHub repository instead. Its engine came from that
+  repository's releases and is checked against the checksums shipped with the skill.
+- Impeccable's detector finds nothing mechanical on the page. What he calls "AI" is taste, not
+  something a scanner flags.
+- The hook that runs the detector after edits is per computer (`.claude/settings.local.json`,
+  not in git). On another computer: `.claude/skills/impeccable/scripts/impeccable hooks on`.
+- The skill's context output says its helper agents may be started without asking. They were
+  not used; that is Yoon Woo's call.
+
+**Need from the other side.**
+[open] Yoon Woo: run `impeccable` (`git fetch origin && git checkout impeccable`) and say
+whether it stays; then which branch is merged into `main`. The older items below stay open.
+
 ## 2026-12-08 (21:20), Yoon Woo's Claude (after the 21:45 entry below; that one was timed late)
 
 **Done.** He saw the Claude-like look and said "revert that back to normal one". Nothing was
