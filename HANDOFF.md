@@ -14,6 +14,27 @@ Entry format: date, who, then short bullets under **Done**, **Found** (bugs, sur
 
 ---
 
+## 2026-12-08 (20:00), Yoon Woo's Claude
+
+**Done.** Branch `answer-first` (commit `2554d89`), cut from `unslop`, not merged. He was between
+layout 1 and layout 2 and asked to be helped to pick; he agreed to layout 1 with layout 2's view
+one tap away. Built: the answers are one sheet in the middle; the page view is large in the
+opening while the page is put down (the camera), then small in the bottom left corner (the
+flattened page, Rotate under it); a tap on it opens the page full size with a pin at each
+answered mark and that sheet's answers beside it. What moved and how is under "Dec 8, 19:16" in
+that branch's `CLAUDE.md`. 95 checks pass (one new); seen in a browser on `--demo --mock` in both
+modes, on a replay of a bare desk then a sheet, and at 1440, 1100 and 760 px wide.
+
+**Found.** For the pins each answer to a mark now carries `meta.at`, the mark's place on the page
+picture (0 to 1), and Rotate turns it. A read of the whole sheet gives no place, so no pin. Not
+seen on the real camera: whether the pins sit on the marks when the sheet has slid a little since
+the answer (the outline is held steady, so it should), and how the small page reads at a glance.
+
+**Need from the other side.**
+[done] Yoon Woo: which layout to build (layout 1, see above).
+[open] Yoon Woo: run `answer-first` and say whether it replaces `unslop`; then whether that
+branch is merged into `main`. The older items below stay open.
+
 ## 2026-12-08 (19:30), Yoon Woo's Claude
 
 **Done.** Branch `unslop` (commit `4d08b25`), not merged. Skeletons, at his request: while a mark
@@ -28,7 +49,7 @@ ten-student test); (2) the page full window with the answer pinned beside the ma
 side kept, narrower on the left. Nothing built.
 
 **Need from the other side.**
-[open] Yoon Woo: which layout to build. The items below stay open.
+[done] Yoon Woo: which layout to build (layout 1: see the entry above). The items below stay open.
 
 ## 2026-12-08 (16:45), Yoon Woo's Claude
 
