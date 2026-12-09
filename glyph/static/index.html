@@ -88,10 +88,9 @@
   .swap > * { animation: comein .4s var(--ease) both; animation-delay: calc(min(var(--k, 0), 5) * 50ms); }
   @keyframes comein { from { opacity: 0; transform: translateY(8px); } }
 
-  .seeing { display: flex; justify-content: flex-end; margin: 0 0 12px; }
 
   /* The sheet, flattened, lying on the field. */
-  .stage { position: relative; flex: 1; min-height: 0; }
+  .stage { position: relative; flex: 1; min-height: 0; margin-top: 8px; }
   .stage::before { content: ""; position: absolute; inset: -9% -7%; pointer-events: none; opacity: 0; transition: opacity .4s var(--ease);
     background: radial-gradient(48% 46% at 50% 54%, rgba(229,107,174,.40), rgba(229,107,174,.14) 55%, rgba(229,107,174,0) 74%); }
   .stage.scanning::before { opacity: 1; }
@@ -135,7 +134,7 @@
   .note { position: absolute; left: 12px; bottom: 12px; background: var(--paper); color: var(--ink-2); font-size: 13px; line-height: 20px; padding: 8px 12px; border-radius: 8px; max-width: 60%; z-index: 3; box-shadow: 0 0 0 1px var(--hair), var(--lift-1); }
 
   /* Under the sheet: what the app measured on this pass, and the one tool. */
-  .under { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; min-height: 32px; }
+  .under { display: flex; align-items: center; justify-content: flex-end; gap: 16px; margin-top: 16px; min-height: 32px; }
   .read { display: flex; gap: 24px; min-width: 0; }
   .read div { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
   .read span { font-size: 12px; line-height: 16px; color: var(--on-field); }
@@ -161,8 +160,10 @@
   .ask { display: flex; align-items: center; gap: 8px; width: 100%; background: var(--raised); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 13px; line-height: 20px; color: var(--ink-2); }
   .ask button { height: 28px; border: 0; border-radius: 6px; padding: 0 12px; font-weight: 500; font-size: 13px; background: var(--ink); color: #fff; flex: none; }
   .ask button.no { background: transparent; color: var(--ink); }
-  .clock { margin-left: auto; display: flex; align-items: baseline; gap: 8px; font-size: 12px; color: var(--ink-3); }
-  .clock b { font-variant-numeric: tabular-nums; color: var(--ink); font-size: 14px; font-weight: 500; }
+  .gear { margin-left: auto; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--ink-3); display: grid; place-items: center; transition: color .15s var(--ease), background-color .15s var(--ease); }
+  .gear svg { width: 20px; height: 20px; display: block; }
+  .gear:hover { color: var(--ink); background: var(--raised); }
+  .gear.on { color: var(--ink); background: var(--raised); }
 
   .pane { flex: 1; min-height: 0; overflow-y: auto; padding: 24px 32px; scrollbar-width: thin; scrollbar-color: var(--hair-2) transparent; }
   .label { margin: 0 0 12px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--ink-3); display: flex; align-items: center; gap: 8px; }
@@ -178,13 +179,7 @@
   /* The opening: the logo in the middle of the sheet, a little above dead center, and one line. */
   .hello { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: calc(100vh - 248px); padding-bottom: 12vh;
     font-size: 20px; line-height: 28px; color: var(--ink-2); text-align: center; }
-  .hello > svg { width: 48px; height: 48px; flex: none; }
-  /* hints: the mode's marks as small quiet pictures under the line (a trial; delete this block, the #hints div and the three lines marked "hints" in showRows) */
-  .hints { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
-  .hints button { all: unset; cursor: pointer; border-radius: 6px; opacity: .75; transition: opacity .15s var(--ease); }
-  .hints button:hover, .hints button:focus-visible { opacity: 1; }
-  .hints button:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
-  .hints svg { display: block; width: 56px; height: 32px; border-radius: 6px; background: var(--raised); }
+  .hello > svg.gmark { width: 48px; height: 48px; flex: none; }
   /* The opening steps aside when a read starts. It fades; its height is not animated. */
   .fold { transition: opacity .2s var(--ease), display .2s allow-discrete; }
   .fold.gone { opacity: 0; display: none; }
@@ -285,18 +280,16 @@
   #guideText li { position: relative; padding: 4px 0 4px 20px; font-size: 16px; line-height: 24px; max-width: 36em; }
   #guideText li::before { content: ""; position: absolute; left: 0; top: 16px; width: 8px; height: 2px; background: var(--pink); }
   #guideText p { margin: 4px 0; color: var(--ink-2); }
+  .shelf + .blank { margin-top: 0; }
   .blank h3 { text-wrap: balance; font-family: var(--book); font-size: clamp(28px, 2.6vw, 36px); font-weight: 500; line-height: 1.15; margin: 16px 0 12px; }
   .blank p { margin: 0 0 24px; font-size: 16px; line-height: 24px; color: var(--ink-2); max-width: 30em; }
 
-  /* ---- the opening says what to do next, and where you are in three steps ---- */
-  .hello small { font-size: 14px; line-height: 20px; color: var(--ink-3); margin-top: -8px; min-height: 20px; }
-  .steps { list-style: none; display: flex; align-items: center; gap: 8px; margin: 8px 0 0; padding: 0; font-size: 13px; line-height: 20px; color: var(--ink-3); }
-  .steps li { display: flex; align-items: center; gap: 8px; }
-  .steps li + li::before { content: ""; width: 24px; height: 1px; background: var(--hair-2); }
-  .steps i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 1px var(--hair-2); }
-  .steps .is-now { color: var(--ink); font-weight: 500; }
-  .steps .is-now i { background: var(--ink); color: #fff; box-shadow: none; }
-  .steps .is-done i { background: var(--sky-pale); color: var(--sky-deep); box-shadow: none; }
+  /* ---- the opening: one thing to do, and the picture of it ---- */
+  .hello small { font-size: 15px; line-height: 20px; color: var(--ink-3); margin-top: -8px; min-height: 20px; }
+  .hello .big { width: 184px; height: 108px; flex: none; border-radius: 12px; background: var(--raised); margin-bottom: 8px; }
+  .textlink { all: unset; cursor: pointer; margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+  .textlink:hover { color: var(--ink); }
+  .textlink:focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; border-radius: 4px; }
 
   /* ---- settings: what a parent or teacher can change ---- */
   .sethead { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 0 24px; color: var(--ink-2); }
@@ -338,7 +331,6 @@
   .btn.quiet { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hair-2); }
   .btn.quiet:hover { background: var(--raised); }
   .foot .btn { margin-left: auto; }
-  .foot .tip { min-width: 0; font-size: 13px; line-height: 20px; color: var(--ink-3); }
   .c-yellow { background: var(--yellow); } .c-green { background: var(--green); } .c-blue { background: var(--blue); } .c-pink { background: var(--hl-pink); }
 
   @media (max-width: 620px) { .now .body.pic { grid-template-columns: minmax(0, 1fr); } .now .snip { max-width: 240px; margin-top: 16px; } }
@@ -376,11 +368,6 @@
       <div class="modes hide" id="modes" role="group" aria-label="Mode: which marks are in use"><span class="thumb"></span></div>
       <div class="state wait" id="state"><span class="lamp"></span><span id="stateText">Connecting</span></div>
     </div>
-    <div class="seeing">
-      <div class="switch" role="group" aria-label="Which picture is large">
-        <button id="vPage" class="on">Page</button><button id="vRaw">Camera</button>
-      </div>
-    </div>
     <div class="stage" id="stage">
       <div class="fit" id="fit">
         <img id="view" alt="Live view of the paper">
@@ -392,10 +379,6 @@
       <button class="pip" id="pip" title="Swap the two pictures"><img id="pipImg" alt=""><span id="pipLabel">Camera</span></button>
     </div>
     <div class="under">
-      <div class="read" aria-label="Live measurements">
-        <div><span>Sheet</span><b id="rSheet">–</b></div>
-        <div><span>Page</span><b id="rPage" class="num">–</b></div>
-      </div>
       <div class="tools">
         <button id="rotate" title="Turn the page if the text is sideways">Rotate</button>
       </div>
@@ -406,37 +389,39 @@
   <section class="say" aria-label="What __NAME__ says">
     <header class="bar">
       <div class="seg" role="tablist">
-        <button class="on" id="tFeed" role="tab">Answers <span class="n hide" id="aCount">0</span></button>
+        <button class="on" id="tFeed" role="tab">Answers</button>
         <button id="tGuide" role="tab">Study guide <span class="n hide" id="tCount">0</span></button>
         <button id="tLegend" role="tab">Legend</button>
-        <button id="tSettings" role="tab">Settings</button>
       </div>
       <div class="pages hide" id="pages" aria-label="Pages seen this session"></div>
-      <div class="clock" title="Session length"><span>Session</span><b id="clock" class="num">0:00</b></div>
+      <button class="gear" id="tSettings" title="Settings for parents and teachers" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></g></svg></button>
       <div class="ask hide" id="ask"></div>
     </header>
 
     <div class="pane" id="feed">
       <div class="intro" id="intro">
         <div class="fold" id="introTop"><div>
-        <div class="hello"><svg class="gmark" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke-width="4.2" stroke-linecap="round"><path class="ring" d="M24.6 9.6A10.6 10.6 0 1 0 26.6 16"/><path class="bar" d="M26.6 16H17.4"/></g></svg><span id="helloLine">Put your page under the camera</span><small id="helloSub">Keep all four corners in view</small>
-          <ol class="steps" id="steps" aria-label="Getting started"><li><i>1</i>Page</li><li><i>2</i>Mark</li><li><i>3</i>Answer</li></ol>
-          <div class="hints" id="hints"></div></div>
+        <div class="hello">
+          <svg class="gmark" id="helloLogo" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke-width="4.2" stroke-linecap="round"><path class="ring" d="M24.6 9.6A10.6 10.6 0 1 0 26.6 16"/><path class="bar" d="M26.6 16H17.4"/></g></svg>
+          <svg class="art big hide" id="helloArt" viewBox="0 0 92 54" aria-hidden="true"></svg>
+          <span id="helloLine">Put your page under the camera</span><small id="helloSub">Keep all four corners in view</small>
+          <button class="textlink hide" id="allMarks" type="button">See all marks</button>
+        </div>
         </div></div>
       </div>
       <div class="label nowhead hide" id="nowHead"><span id="nowWord">Latest answer</span>
         <div class="reading hide" id="reading"><span class="lamp"></span><span>Reading your mark</span></div>
       </div>
       <article class="now hide" id="now" aria-live="polite"></article>
-      <section class="shelf hide" id="shelf"><h4 class="label"><span>Saved for your study guide</span><span class="count num" id="sCount"></span></h4><div id="groups"></div></section>
       <section class="hide" id="earlier"><h4 class="label"><span>Earlier</span><span class="count num" id="eCount"></span></h4><ol class="past" id="rows"></ol></section>
     </div>
 
     <div class="pane hide" id="guide">
+      <section class="shelf hide" id="shelf"><h4 class="label"><span>Saved for your study guide</span><span class="count num" id="sCount"></span></h4><div id="groups"></div></section>
       <div class="blank" id="guideEmpty">
         <h3>Your study guide writes itself</h3>
         <p id="guideHint">Highlight as you read. When you finish, every highlight is sorted by color and page, with the words you looked up.</p>
-        <button class="btn quiet" id="make2">Build it now</button>
+        <button class="btn" id="make2">Build it now</button>
       </div>
       <div class="sheet hide" id="sheet">
         <div class="acts"><button id="copy">Copy</button><button id="print">Print</button></div>
@@ -485,8 +470,7 @@
       </div>
     </div>
 
-    <footer class="foot">
-      <span class="tip" id="footTip">Done studying? End the session to get your study guide</span>
+    <footer class="foot hide" id="foot">
       <button class="btn" id="make">End session</button>
     </footer>
   </section>
@@ -598,23 +582,32 @@ function draw(s) {
 /* ---------- status ---------- */
 // What the status line says, put as what to do. Anything else (a camera problem, say) is shown as it comes.
 const SAY = { 'Watching (part of the page is covered)': 'Lift your hand off the page', 'Page is moving or was changed': 'Hold the page still', 'Getting a steady view of the page': 'Hold still, taking in the page' };
-/* The opening follows what is really happening: one line for the next thing to do, and three steps. */
+/* The opening asks for one thing at a time. No page yet: put it under the camera. Page in view:
+   draw the first mark of the mode that is on, shown large. Everything else is one tap away. */
+const DO = {   // action -> what to draw, and what comes back
+  hint: ['Draw a spark next to a problem', 'Glyph gives you one hint'],
+  answer: ['Draw a check mark next to a problem', 'Glyph shows the worked answer'],
+  check: ['Draw a box round your answer', 'Glyph checks it'],
+  practice: ['Draw a target next to a problem', 'Glyph gives you a new one to try'],
+  define: ['Underline a word', 'Glyph tells you what it means here'],
+  find: ['Draw a box round a word', 'Glyph finds it everywhere on the page'],
+  synonym: ['Circle a word', 'Glyph gives you words that could take its place'],
+  summarize: ['Draw a line down the margin', 'Glyph sums up that passage'],
+  explain: ['Draw a circled question mark', 'Glyph explains the passage'],
+};
 function showGuide(v, taking) {
-  const p = v.phase || 'none';
-  let step = 2, line = 'Draw a glyph next to what you need help with', sub = 'Then lift your hand so Glyph can see it';
-  if (p === 'none') { step = 1; line = 'Put your page under the camera'; sub = 'Keep all four corners in view'; }
-  else if (p === 'held') { step = 1; line = 'Slide the page fully into view'; sub = 'One edge is outside the picture'; }
-  else if (p === 'settling' || p === 'moving' || taking) { step = 1; line = 'Hold the page still'; sub = 'Glyph is taking it in'; }
+  const p = v.phase || 'none', first = ((legend && legend.order) || []).find(a => DO[a] && MARK[a]);
+  let mark = '', line = 'Draw a glyph next to what you need help with', sub = 'Then lift your hand';
+  if (p === 'none') { line = 'Put your page under the camera'; sub = 'Keep all four corners in view'; }
+  else if (p === 'held') { line = 'Slide the page fully into view'; sub = 'One edge is outside the picture'; }
+  else if (p === 'settling' || p === 'moving' || taking) { line = 'Hold the page still'; sub = 'Glyph is taking it in'; }
   else if (p === 'covered') { line = 'Lift your hand off the page'; sub = 'Glyph reads a mark once it can see it'; }
-  const key = step + line; if (key === showGuide.was) return; showGuide.was = key;
+  else if (first) { mark = first; line = DO[first][0]; sub = DO[first][1]; }
+  const key = mark + line; if (key === showGuide.was) return; showGuide.was = key;
   $('helloLine').textContent = line; $('helloSub').textContent = sub;
-  [...$('steps').children].forEach((li, i) => {
-    const n = i + 1, dot = li.querySelector('i');
-    li.className = n < step ? 'is-done' : n === step ? 'is-now' : '';
-    dot.textContent = ''; if (n < step) dot.append(icon('check')); else dot.textContent = n;
-    if (n === step) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
-  });
-  $('hints').classList.toggle('hide', step < 2);
+  if (mark) $('helloArt').innerHTML = MARK[mark][2];
+  $('helloArt').classList.toggle('hide', !mark); $('helloLogo').classList.toggle('hide', !!mark);
+  $('allMarks').classList.toggle('hide', !mark);
 }
 const SHEET = { none: 'None', settling: 'Locking', watching: 'Locked', reading: 'Locked', covered: 'Covered', moving: 'Moving', held: 'Off edge' };
 function showStatus(s) {
@@ -633,13 +626,9 @@ function showStatus(s) {
   $('nowWord').textContent = current ? 'Latest answer' : 'First answer';
   $('introTop').classList.toggle('gone', seen || marking);   // the headline steps aside as soon as a read starts
   $('empty').classList.toggle('hide', !(v.phase === 'none' && big === 'page'));
-  $('clock').textContent = clock(s.session_seconds || 0);
-  $('rSheet').textContent = SHEET[v.phase] || '–';
   const pages = s.pages || [];
-  $('rPage').textContent = s.page_no ? s.page_no + ' of ' + Math.max(pages.length, 1) : '–';
   const notes = [];
   if (v.phase && v.phase !== 'none' && !s.page_found) notes.push('No sheet outline found, so the whole picture is being read. A darker desk helps.');
-  if (s.mode === 'mock') notes.push('Practice answers, Gemini is not being asked');
   $('note').textContent = notes.join(' ');
   $('note').classList.toggle('hide', !notes.length);
   showPages(pages, s.page_no);
@@ -684,9 +673,9 @@ async function chooseMode(id) {
 let pagesKey = '';
 function showPages(pages, cur) {
   const key = pages.join(',') + '|' + cur; if (key === pagesKey) return; pagesKey = key;
-  const box = $('pages'); box.textContent = ''; box.classList.toggle('hide', !pages.length);
+  const box = $('pages'); box.textContent = ''; box.classList.toggle('hide', pages.length < 2);   // one sheet: nothing to choose between
   $('ask').classList.add('hide');
-  if (!pages.length) return;
+  if (pages.length < 2) return;
   box.append('Page');
   pages.forEach(n => {
     const b = el('button', n === cur ? 'on' : '', String(n));
@@ -721,7 +710,6 @@ const MARK = {   // action -> how its row reads, and the little picture of the m
   highlight: ['A highlight', 'Saved by color for your study guide. Costs no request.', '<rect x="6" y="11" width="80" height="12" rx="2" fill="#FFE234"/><rect x="6" y="31" width="56" height="12" rx="2" fill="#5ED67E"/><g class="wd" opacity=".55"><rect x="10" y="14.5" width="70" height="5" rx="2.5"/><rect x="10" y="34.5" width="46" height="5" rx="2.5"/></g>'],
 };
 const VERB = { hint: 'hint', explain: 'explanation', define: 'meaning', answer: 'the answer', check: 'checks your answer', practice: 'new problem', find: 'finds the word', synonym: 'synonyms', summarize: 'summary' };
-const SHORT = { explain: 'Circled ?' };   // names that are too long for the bottom line
 function setLegend(l, moving) {
   legend = l; showRows(l, moving);
   const m = modeList.find(x => x.id === l.mode);
@@ -734,12 +722,10 @@ function restagger(box, moving) {   // the children come in one after another wh
 }
 function showRows(l, moving) {
   const box = $('markRows'); box.textContent = '';
-  const hints = $('hints'); if (hints) hints.textContent = '';   // hints
   (l.order || []).concat(Object.keys(l.highlight_colors || {}).length ? ['highlight'] : []).forEach(a => {
     const m = MARK[a]; if (!m) return;
     const row = el('div', 'markrow'), art = svg('svg', { class: 'art', viewBox: '0 0 92 54', 'aria-hidden': 'true' });
     art.innerHTML = m[2]; row.append(art, el('b', '', m[0]), el('span', '', m[1])); box.append(row);
-    if (hints) { const b = el('button'), small = art.cloneNode(true); b.type = 'button'; b.title = m[0] + ': ' + m[1]; b.setAttribute('aria-label', m[0] + '. Open the legend.'); b.onclick = () => tab('legend'); b.append(small); hints.append(b); }   // hints
   });
   restagger(box, moving);
   const off = (l.off || []).length, note = $('legendOff'); note.textContent = '';
@@ -863,11 +849,11 @@ function showShelf() {
 }
 
 function addEvent(e, fresh) {
-  seen = true; $('introTop').classList.add('gone'); $('intro').classList.add('done');
+  seen = true; $('introTop').classList.add('gone'); $('intro').classList.add('done'); footShow();
   if (ANSWERS.includes(e.kind)) {
     if (current) past.unshift(current);
     current = e; showPast(); $('now').classList.remove('hide'); $('nowHead').classList.remove('hide'); $('nowWord').textContent = 'Latest answer'; showNow(e, fresh);
-    if (e.kind !== 'error') { answers++; $('aCount').textContent = answers; $('aCount').classList.remove('hide'); }
+    if (e.kind !== 'error') answers++;
     if (fresh) $('feed').scrollTo({ top: 0, behavior: 'smooth' });
   } else if (e.kind === 'highlight') {
     const c = e.meta.color || 'yellow';
@@ -914,8 +900,13 @@ function tab(which) {
   for (const [t, pane] of [['tFeed', 'feed'], ['tGuide', 'guide'], ['tLegend', 'legend'], ['tSettings', 'settings']]) {
     $(t).classList.toggle('on', which === pane); $(t).setAttribute('aria-selected', String(which === pane)); $(pane).classList.toggle('hide', which !== pane);
   }
+  tabNow = which; footShow();
   if (which === 'settings') loadSettings();
 }
+/* The bottom bar holds the one thing left to do on a screen, so it shows only where there is one:
+   End session once there are answers, Rebuild once there is a guide. */
+let tabNow = 'feed';
+function footShow() { $('foot').classList.toggle('hide', !((tabNow === 'feed' && seen) || (tabNow === 'guide' && !!guideMd))); }
 
 /* ---------- settings: what a parent or teacher can change ---------- */
 let prefs = null, choices = null, pin = '';   // the PIN is kept only while this page is open
@@ -1012,7 +1003,6 @@ pump('view'); pump('pipImg');
 
 function view(which) {
   big = which; const other = which === 'page' ? 'raw' : 'page';
-  $('vPage').classList.toggle('on', which === 'page'); $('vRaw').classList.toggle('on', which === 'raw');
   feeds.view = which; feeds.pipImg = other;
   $('pipLabel').textContent = other === 'raw' ? 'Camera' : 'Page';
   shown = ''; if (last) showStatus(last);
@@ -1027,16 +1017,14 @@ async function build() {
     else problem = 'The study guide could not be built: ' + d.error;
   } catch (err) { problem = 'The app is not running, so the study guide could not be built.'; }
   if (problem) { $('sheet').classList.add('hide'); $('guideEmpty').classList.remove('hide'); $('guideHint').textContent = problem; }
-  b.disabled = b2.disabled = false; b.textContent = guideMd ? 'Rebuild study guide' : 'End session'; b2.textContent = 'Build it now';
-  if (guideMd) $('footTip').textContent = 'Keep going if you like. Rebuild to add what you highlight next.';
+  b.disabled = b2.disabled = false; b.textContent = guideMd ? 'Rebuild study guide' : 'End session'; b2.textContent = 'Build it now'; footShow();
 }
 
 $('tFeed').onclick = () => tab('feed');
 $('tGuide').onclick = () => tab('guide');
 $('tLegend').onclick = () => tab('legend');
 $('tSettings').onclick = () => tab('settings');
-$('vPage').onclick = () => view('page');
-$('vRaw').onclick = () => view('raw');
+$('allMarks').onclick = () => tab('legend');
 $('pip').onclick = () => view(big === 'page' ? 'raw' : 'page');
 $('rotate').onclick = () => fetch('/api/rotate', {method: 'POST'});
 $('make').onclick = build; $('make2').onclick = build;

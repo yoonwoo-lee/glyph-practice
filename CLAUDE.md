@@ -72,6 +72,20 @@ The README covers how to run it; this file covers the why and the plan.
   shows from step 2. The status at the top left says what to do for the three states that need the
   student ("Lift your hand off the page", "Hold the page still", "Hold still, taking in the page").
   Beside End session a line says what it does. 94 checks (21 + 9 + 64).
+  **Dec 8, 16:15, he looked at it: "too many things, so confusing". Uber, Duolingo and TikTok "want
+  you to do one thing". So each screen now asks for one thing, and this replaces the steps and the
+  footer line above.** The opening shows one picture and one line: with no sheet, the logo and "Put
+  your page under the camera"; with a sheet, the first mark of the mode drawn large and what to
+  draw ("Draw a spark next to a problem", then "Glyph gives you one hint"; `DO` in `index.html`),
+  with "See all marks" under it. The three steps and the row of small mark pictures (`#hints`) are
+  gone. Taken off the page: the Page | Camera switch (the small picture still swaps the two), the
+  Sheet and Page readouts, the session clock, the count beside Answers, the "Practice answers" note,
+  the line beside End session. The page numbers show only when there is more than one sheet.
+  Settings is a small sliders button at the right of the bar, not a fourth tab (`#tSettings`). The
+  saved highlights moved from Answers to the Study guide tab, so Answers is the newest answer and
+  the earlier ones. The bottom bar shows only where it is the one thing left to do: End session on
+  Answers once there is an answer, Rebuild on the Study guide once there is a guide (`footShow`).
+  Left on the left side: the name, the mode switch, the status, the sheet, the camera inset, Rotate.
 - **Look:** a light sky blue `#45B6EC`, white `#FCFFFF` and hot pink `#D83995` (from Yoon Woo's reference,
   Nov 19; he asked for the blue lighter than the reference's `#0593C6`, which now only adds depth in one corner).
   The colors must **blend**: one field of sky blue with a pink bloom runs behind the whole window, and
