@@ -16,6 +16,7 @@ import threading
 import time
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 from typing import List, Optional, Tuple
@@ -127,11 +128,20 @@ class Engine:
         self.session = session
         self.legend = legend
         modes = [m["id"] for m in config.modes_of(legend)]
-        self.mode = config.mode_id(legend, config.START_MODE) or (modes[0] if modes else "")
+        # What a parent set on the Settings tab rides along in the legend (run.py reads the saved file),
+        # so the brain, which shares the legend, sees it too. No "prefs" there: nothing is set.
+        self.prefs = config.clean_prefs(legend.get("prefs"))
+        self.prefs_path: Optional[Path] = None  # where changes are saved; None: kept for this run only
+        legend["prefs"] = {k: self.prefs[k] for k in ("off", "level", "language")}  # never the PIN: the legend goes to the web page
+        self.mode = (
+            config.mode_id(legend, self.prefs["start_mode"]) or config.mode_id(legend, config.START_MODE) or (modes[0] if modes else "")
+        )
         self._mode_was = self.mode
         self._legends: dict = {}  # mode -> the legend as that mode uses it
         self._found: Optional[dict] = None  # the places a boxed word was found, drawn on the page view
         self.settings = settings or Settings()
+        if self.prefs["nudge_seconds"] is not None:
+            self.settings.stuck_seconds = float(self.prefs["nudge_seconds"])
         self.store = HighlightStore(session.dir / "highlights", legend.get("highlight_colors", {}))
         self.running = False
 
@@ -248,6 +258,55 @@ class Engine:
         if follow:  # the demo puts the other mode's sheet under the "camera"
             follow(mode)
         return mode
+
+    def prefs_public(self) -> dict:
+        """The settings as the web page shows them: everything but the PIN, which is only "locked" or not."""
+        with self._lock:
+            p = dict(self.prefs)
+        return {
+            "off": list(p["off"]), "level": p["level"], "language": p["language"],
+            "nudge_seconds": int(self.settings.stuck_seconds) if p["nudge_seconds"] is None else p["nudge_seconds"],
+            "start_mode": config.mode_id(self.legend, p["start_mode"]) or self.mode,
+            "locked": bool(p["pin"]),
+        }
+
+    def pin_ok(self, pin) -> bool:
+        with self._lock:
+            return config.pin_ok(self.prefs, pin)
+
+    def set_prefs(self, changes: dict, new_pin: Optional[str] = None) -> dict:
+        """Change settings from the Settings tab. They take effect at once: a mark turned off is
+        out of the legend for the next look, and nothing on the page is read again. Costs no request."""
+        with self._lock:
+            merged = dict(self.prefs)
+            for key in ("off", "level", "language", "nudge_seconds", "start_mode"):
+                if key in (changes or {}):
+                    merged[key] = changes[key]
+            pin = merged.get("pin", "")
+            merged = config.clean_prefs(merged)
+            if "level" in (changes or {}) and changes["level"] in ("", None):
+                merged["level"] = ""
+            if "language" in (changes or {}) and changes["language"] in ("", None):
+                merged["language"] = ""
+            if merged["start_mode"] and not config.mode_id(self.legend, merged["start_mode"]):
+                merged["start_mode"] = self.prefs["start_mode"]
+            merged["pin"] = pin
+            if new_pin is not None:
+                merged["pin"] = config.pin_lock(new_pin) if new_pin else ""
+            self.prefs = merged
+            for holder in (self.legend, getattr(self.brain, "legend", None)):
+                if isinstance(holder, dict):
+                    holder["prefs"] = {k: merged[k] for k in ("off", "level", "language")}
+            self._legends = {}
+            systems = getattr(self.brain, "_systems", None)
+            if isinstance(systems, dict):
+                systems.clear()  # the instructions are written again, for the marks that are on now
+            if merged["nudge_seconds"] is not None:
+                self.settings.stuck_seconds = float(merged["nudge_seconds"])
+            path = self.prefs_path
+        if path is not None:
+            config.save_prefs(merged, path)
+        return self.prefs_public()
 
     def legend_now(self, mode: Optional[str] = None) -> dict:
         mode = self.mode if mode is None else mode

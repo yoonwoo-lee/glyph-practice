@@ -115,6 +115,16 @@ def build_system_prompt(legend: dict) -> str:
         extra_keys += '\n"work": "<check only: your own solution, in brief>", "verdict": "<check only: right, wrong or unsure>",'
     if "find" in actions:
         extra_keys += '\n"places": [<find only: one entry for each other place the word appears>],'
+    # What a parent set on the Settings tab: who the replies are for, and in which language.
+    prefs = legend.get("prefs") or {}
+    tailor = ""
+    if prefs.get("level") in config.LEVELS:
+        tailor += "\nThe student is in {}. Use words and steps a student at that level already knows.".format(config.LEVELS[prefs["level"]])
+    if prefs.get("language") in config.LANGUAGES and prefs["language"] != "English":
+        tailor += (
+            '\nWrite every "response" in {}. Copy "target", and any word you quote from the page, exactly as it is\n'
+            "written on the page. Synonyms are given in the language of the page."
+        ).format(prefs["language"])
     kinds = " or ".join('"{}"'.format(k) for k in ["symbol"] + list(marks))
     action_list = " or ".join('"{}"'.format(a) for a in actions) or '"hint"'
     return f"""You are {config.APP_NAME}, a study tutor that watches a student's sheet of paper through a camera above the desk.
@@ -146,7 +156,7 @@ If a hand, arm or pen covers the area so you cannot read it, set "occluded" to t
 
 HOW TO RESPOND
 {how}
-Write to the student directly. Plain sentences, no markdown, no LaTeX.
+Write to the student directly. Plain sentences, no markdown, no LaTeX.{tailor}
 
 Reply with JSON only, in this shape:
 {{"occluded": false, "triggers": [{{"kind": {kinds}, "symbol": "<legend name or null>",
@@ -539,6 +549,7 @@ class MockBrain:
             return {"occluded": False, "triggers": []}
         legend = config.legend_for(self.legend, mode)
         can = set(config.actions_of(legend))
+        base = can | set(legend.get("off") or [])  # what this mode has when no mark is turned off in Settings
         marks = {v: k for k, v in legend.get("marks", {}).items()}  # action -> the mark that asks for it
         w, h = shape_hint
         pick = None
@@ -546,20 +557,21 @@ class MockBrain:
             pick = "define"  # a long flat stroke: an underline
         elif h >= 3 * w and h >= 90:
             pick = "summarize"  # a long upright stroke: a line down the margin
-        elif self.demo and "check" in can and w >= 4 * h and h > 30:
+        elif self.demo and "check" in base and w >= 4 * h and h > 30:
             pick = "check"  # the demo worksheet's corrected line with a box drawn round it
-        elif "hint" in can and 0.5 <= w / float(max(h, 1)) <= 2.0 and max(w, h) <= 160:
+        elif "hint" in base and 0.5 <= w / float(max(h, 1)) <= 2.0 and max(w, h) <= 160:
             # About as tall as wide: a spark, and after it (on the demo sheet) the target.
             # On the demo worksheet they come in a fixed order: spark, target, check mark.
             pick = "hint"
             if self.demo and (mode, "hint") in self._given:
                 pick = "answer" if (mode, "practice") in self._given else "practice"
-        elif "hint" not in can and h <= 90 and w <= 420:
+        elif "hint" not in base and h <= 90 and w <= 420:
             # Something drawn round a word. On the demo reading the box comes first, then the circle.
             pick = "find" if self.demo and (mode, "find") not in self._given else "synonym"
-        if pick not in can:
+        if pick:
+            self._given.add((mode, pick))  # drawn, whether or not it is answered: the demo sheets keep their order
+        if pick not in can:  # nothing recognised, or a mark that is turned off in Settings
             return {"occluded": False, "triggers": []}
-        self._given.add((mode, pick))
         return clean_result({"triggers": [self._answer(pick, marks.get(pick, "symbol"), mode)]}, legend)
 
     def study_guide(self, items: List[dict]) -> str:

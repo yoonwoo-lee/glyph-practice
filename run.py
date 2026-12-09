@@ -58,7 +58,10 @@ def main() -> int:
 
             # One sheet per mode; the button on the web page swaps them.
             modes = [m["id"] for m in config.modes_of(config.load_legend())] or ["student"]
-            start = config.mode_id(config.load_legend(), config.START_MODE) or modes[0]
+            start = (
+                config.mode_id(config.load_legend(), config.load_prefs()["start_mode"])
+                or config.mode_id(config.load_legend(), config.START_MODE) or modes[0]
+            )
             source = DemoSource({m: demo_frames(m) for m in modes}, start, hold=args.hold)
         elif args.source:
             source = source_from_path(args.source, hold=args.hold)
@@ -78,6 +81,7 @@ def main() -> int:
         return 1
 
     legend = config.load_legend()
+    legend["prefs"] = config.load_prefs()  # what a parent set on the Settings tab, if anything
     brain = None
     if not args.mock:
         try:
@@ -94,6 +98,7 @@ def main() -> int:
         if turn:
             print(f"[glyph] page view turned {turn} degrees, as last time (the Rotate button changes it)")
     engine = Engine(source, brain, session, legend, rotate=turn // 90)
+    engine.prefs_path = config.PREFS_FILE  # changes made on the Settings tab are kept for the next start
     source.start()
     engine.start()
 

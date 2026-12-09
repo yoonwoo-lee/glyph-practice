@@ -1128,6 +1128,108 @@ def test_web_page_carries_the_name_and_the_page_numbers():
     assert client.post("/api/page", json={"same_as": "x"}).status_code == 400
 
 
+# ---- settings a parent can change (the Settings tab) ---------------------------
+
+
+def test_marks_turned_off_in_settings_are_out_of_the_legend():
+    from glyph.brain import build_system_prompt, clean_result
+
+    legend = config.load_legend()
+    assert config.legend_for(legend, "student")["off"] == [], "nothing is off until a parent says so"
+    legend["prefs"] = {"off": ["answer", "find"]}
+    stem, hum = config.legend_for(legend, "student"), config.legend_for(legend, "editor")
+    assert "answer" not in stem["order"] and stem["off"] == ["answer"], stem["order"]
+    assert "check" in stem["order"], "in STEM a box checks an answer: turning off find leaves it alone"
+    assert "find" not in hum["order"] and hum["off"] == ["find"], hum["order"]
+    prompt = build_system_prompt(stem)
+    assert '"check mark"' not in prompt and '"spark"' in prompt, "the model is not told about a mark that is off"
+    got = clean_result(
+        {"triggers": [
+            {"kind": "symbol", "symbol": "check mark", "action": "answer", "target": "Problem 1", "response": "a = 4.9"},
+            {"kind": "symbol", "symbol": "spark", "action": "hint", "target": "Problem 1", "response": "Which force acts along the slope?"},
+        ]},
+        stem,
+    )
+    assert [t["action"] for t in got["triggers"]] == ["hint"], got
+
+
+def test_level_and_language_reach_the_instructions():
+    from glyph.brain import build_system_prompt
+
+    legend = config.load_legend()
+    plain = build_system_prompt(config.legend_for(legend, "student"))
+    assert "The student is in" not in plain and 'Write every "response" in' not in plain
+    legend["prefs"] = {"level": "middle", "language": "Korean"}
+    told = build_system_prompt(config.legend_for(legend, "student"))
+    assert "The student is in middle school." in told and 'Write every "response" in Korean.' in told
+    legend["prefs"] = {"language": "English"}
+    assert 'Write every "response" in' not in build_system_prompt(config.legend_for(legend, "student"))
+
+
+def test_practice_brain_keeps_the_demo_order_when_a_mark_is_off():
+    from glyph.brain import MockBrain
+
+    legend = config.load_legend()
+    legend["prefs"] = {"off": ["practice"]}
+    brain, mark = MockBrain(legend, demo=True), (40, 40)
+    acts = [[t["action"] for t in brain.analyze(b"p", b"c", shape_hint=mark, mode="student")["triggers"]] for _ in range(3)]
+    assert acts == [["hint"], [], ["answer"]], acts  # spark, target (off: no answer), check mark
+
+
+def test_saved_settings_set_the_mode_and_the_reminder_at_the_start():
+    from glyph.session import Session
+    from tests.test_pipeline import ScriptedBrain
+
+    legend = config.load_legend()
+    legend["prefs"] = {"start_mode": "editor", "nudge_seconds": 0, "pin": config.pin_lock("2468")}
+    engine = engine_mod.Engine(None, ScriptedBrain(legend), Session(Path(tempfile.mkdtemp(prefix="glyph_test_"))), legend)
+    assert engine.mode == "editor" and engine.settings.stuck_seconds == 0
+    assert "pin" not in legend["prefs"], "the legend goes to the web page: the PIN never rides along"
+
+
+def test_settings_page_changes_take_effect_are_saved_and_lock_with_a_pin():
+    from fastapi.testclient import TestClient
+    from glyph.app import create_app
+
+    s = demo.build_steps()
+    engine, brain, session = run([s["blank"]], hold=1.2)
+    engine.prefs_path = Path(tempfile.mkdtemp(prefix="glyph_test_")) / "settings.json"
+    client = TestClient(create_app(engine))
+    assert 'id="tSettings"' in client.get("/").text
+    got = client.get("/api/settings").json()
+    assert got["settings"]["off"] == [] and got["settings"]["locked"] is False, got["settings"]
+    ids = [a["id"] for a in got["choices"]["actions"]]
+    assert ids[:2] == ["hint", "answer"] and "check" in ids and "summarize" in ids, ids
+    assert next(a for a in got["choices"]["actions"] if a["id"] == "define")["modes"] == ["STEM", "Humanities"]
+
+    r = client.post("/api/settings", json={"set": {"off": ["answer"], "level": "high", "language": "Spanish", "nudge_seconds": 0, "start_mode": "editor"}})
+    assert r.status_code == 200 and r.json()["settings"]["off"] == ["answer"], r.text
+    state = client.get("/api/state").json()
+    assert "answer" not in state["legend"]["order"] and state["legend"]["off"] == ["answer"], state["legend"]["order"]
+    assert engine.settings.stuck_seconds == 0 and engine.legend["prefs"]["language"] == "Spanish"
+    saved = config.load_prefs(engine.prefs_path)
+    assert saved["off"] == ["answer"] and saved["level"] == "high" and saved["start_mode"] == "editor", saved
+    # Values that are not one of the choices change nothing.
+    r = client.post("/api/settings", json={"set": {"off": ["nonsense"], "nudge_seconds": 7}})
+    assert r.json()["settings"]["off"] == [] and r.json()["settings"]["nudge_seconds"] == 0, r.text
+
+    assert client.post("/api/settings", json={"new_pin": "12"}).status_code == 400
+    r = client.post("/api/settings", json={"new_pin": "2468"})
+    assert r.status_code == 200 and r.json()["settings"]["locked"] is True, r.text
+    assert client.post("/api/settings", json={"set": {"off": ["hint"]}}).status_code == 403, "locked: no PIN, no change"
+    assert client.post("/api/settings", json={"pin": "0000", "set": {"off": ["hint"]}}).status_code == 403
+    assert client.post("/api/settings/unlock", json={"pin": "0000"}).status_code == 403
+    assert client.post("/api/settings/unlock", json={"pin": "2468"}).status_code == 200
+    r = client.post("/api/settings", json={"pin": "2468", "set": {"off": ["hint"]}})
+    assert r.status_code == 200 and r.json()["settings"]["off"] == ["hint"], r.text
+    stored = json.loads(engine.prefs_path.read_text(encoding="utf-8"))["pin"]
+    assert "2468" not in stored and len(stored) > 60, "the PIN itself is never stored"
+    for text in (client.get("/api/settings").text, client.get("/api/state").text):
+        assert stored not in text and stored.split(":")[1] not in text, "the stored PIN never reaches the page"
+    r = client.post("/api/settings", json={"pin": "2468", "new_pin": ""})
+    assert r.json()["settings"]["locked"] is False and client.post("/api/settings", json={"set": {"off": []}}).status_code == 200
+
+
 TESTS = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 if __name__ == "__main__":

@@ -50,6 +50,28 @@ The README covers how to run it; this file covers the why and the plan.
   frosted glass), the answers as a flat white panel filling the right half, the word wearing its
   mark, the paper clipping, the uneven mark icons, the 4px spacing, no hover lifts, no periods on
   one-sentence labels. Where this and the paragraph above differ on color, this one holds.
+- **Dec 8, Settings for parents and a page that says what to do next (branch `unslop`, built while he
+  was out; he has not seen it).** He asked for "a settings tab so that parents can adjust it for
+  their kids" and for the page to be easier, "so that they know exactly what to do".
+  **Settings** is a fourth tab. It saves on every change (a quiet "Saved"), takes effect at once and
+  costs no request: marks on or off (`off`, by action: a mark that is off is left out of the legend
+  by `config.legend_for`, so the model is never told about it and `clean_result` drops it if it
+  comes back anyway), Level and Answer language (two sentences added to the instructions in
+  `build_system_prompt`; never sent to live Gemini yet), the keep-going reminder (0, 60, 90, 180 or
+  300 s), the mode to start in, and a parent PIN. Kept in `sessions/settings.json` (`config.PREFS_FILE`,
+  per computer, not in git; `run.py` loads it into `legend["prefs"]` and sets `engine.prefs_path`;
+  the tests never read it). The PIN is stored as salt and hash, is checked by the server on every
+  change (`/api/settings`, `/api/settings/unlock`), never reaches the page, and is remembered by the
+  page only until it is reloaded. It keeps a child out; it is not security.
+  The Legend shows only the marks that are on, with a line linking to Settings when some are off.
+  A mark that is off gets no answer and no message: the student is not told why (not built).
+  **The opening follows the real state** in place of the fixed "Start by drawing a glyph": one line
+  for the next thing to do ("Put your page under the camera", "Hold the page still", "Draw a glyph
+  next to what you need help with", "Lift your hand off the page"), a quieter line under it, and
+  three steps (Page, Mark, Answer) with the current one filled. The row of small mark pictures
+  shows from step 2. The status at the top left says what to do for the three states that need the
+  student ("Lift your hand off the page", "Hold the page still", "Hold still, taking in the page").
+  Beside End session a line says what it does. 94 checks (21 + 9 + 64).
 - **Look:** a light sky blue `#45B6EC`, white `#FCFFFF` and hot pink `#D83995` (from Yoon Woo's reference,
   Nov 19; he asked for the blue lighter than the reference's `#0593C6`, which now only adds depth in one corner).
   The colors must **blend**: one field of sky blue with a pink bloom runs behind the whole window, and
@@ -144,7 +166,7 @@ Walk Skylar through these in order, checking each one works before moving on.
    demo sheets to live Gemini and spends requests: `--demo --mock` is the free one.)
    Needs Python 3.9+.
 5. **Run the checks:** `source venv/bin/activate && python -m tests.test_pipeline` → all 21 should pass.
-   (Two more suites: `python -m tests.test_rough` and `python -m tests.test_tools`; 89 checks in total.
+   (Two more suites: `python -m tests.test_rough` and `python -m tests.test_tools`; 94 checks in total.
    Run them one after another: run together they starve each other and miss their timing.)
 6. **Read the code** in the order of the "How it works" table below, so he understands the pipeline.
 7. **Optional camera test:** `bash start.sh --list-cameras`, open `camera_check/` to find his camera

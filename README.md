@@ -30,6 +30,20 @@ You write with any pen or pencil. Glyph works out which strokes are new by itsel
 If you stop writing for a while (90 seconds), Glyph shows one "keep going" card. It never gives an
 answer and uses no model call. `GLYPH_STUCK_SECONDS` in `.env` changes the wait; `0` turns it off.
 
+## Settings (for parents and teachers)
+
+The **Settings** tab on the web page changes how Glyph helps one student. Changes apply at once and
+are kept in `sessions/settings.json` on that computer.
+
+- **Marks**: turn any mark off. A mark that is off gets no answer (turn off the check mark and Glyph
+  gives hints but never the worked answer). The Legend tab shows only the marks that are on.
+- **Level** and **Answer language**: who the answers are worded for, and the language Glyph writes in.
+- **Keep-going reminder**: off, or after 1, 1.5, 3 or 5 minutes without writing.
+- **Start in**: the mode Glyph opens in.
+- **Parent lock**: a PIN of 4 to 8 digits. With one set, the tab asks for it before anything can be
+  changed. It keeps a child out of the settings on the page; it is not strong security (deleting
+  the file removes it).
+
 This is the practice version for learning what is hard. Rebuild from scratch, in a new repo, at the hackathon.
 
 The name shown in the app and used in the answers is one setting: put `GLYPH_NAME=Gliff` (or any
@@ -180,7 +194,7 @@ python -m tests.test_tools
   sheet, model errors, the "keep going" card, the boxes on the camera view.
 - `test_rough` (9): the same flow on a worse camera: lamp on one side, glare, soft focus, a dim room,
   a tilted camera, sensor grain and flicker.
-- `test_tools` (59): model fallbacks and usage limits, choosing the camera, a wooden desk with a
+- `test_tools` (64): model fallbacks and usage limits, choosing the camera, a wooden desk with a
   shadow, gray clothing beside the sheet, a bare desk, a sliding or turned sheet, shadows, blank or
   dark views, a mark answered once and a second mark answered again, the check mark (verdict, a
   second try, a check drawn before the sheet was taken in, a sheet covered in ticks), a sheet in a

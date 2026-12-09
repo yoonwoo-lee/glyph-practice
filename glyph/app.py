@@ -87,6 +87,53 @@ def create_app(engine: Engine) -> FastAPI:
         now = engine.set_mode(want)
         return {"ok": True, "mode": now, "legend": engine.legend_now(now)}
 
+    # ---- settings a parent can change ---------------------------------------------
+
+    def _choices() -> dict:
+        # Every mark there is, in the order the modes list them, with the modes that use each one.
+        plain = dict(engine.legend, prefs={})
+        actions: list = []
+        for m in config.modes_of(plain) or [{"id": "", "label": ""}]:
+            for a in config.legend_for(plain, m["id"])["order"]:
+                row = next((r for r in actions if r["id"] == a), None)
+                if row is None:
+                    row = {"id": a, "modes": []}
+                    actions.append(row)
+                if m["label"]:
+                    row["modes"].append(m["label"])
+        return {
+            "levels": [{"id": k, "label": v.capitalize()} for k, v in config.LEVELS.items()],
+            "languages": list(config.LANGUAGES),
+            "nudge": list(config.NUDGE_CHOICES),
+            "modes": config.modes_of(engine.legend),
+            "actions": actions,
+        }
+
+    def _need_pin(body: dict) -> None:
+        if not engine.pin_ok(body.get("pin")):
+            time.sleep(0.4)  # a wrong PIN costs a moment, so ten thousand guesses cost an hour
+            raise HTTPException(403, "wrong PIN")
+
+    @app.get("/api/settings")
+    def settings_get():
+        return {"settings": engine.prefs_public(), "choices": _choices()}
+
+    @app.post("/api/settings/unlock")
+    def settings_unlock(body: dict = Body(...)):
+        _need_pin(body)
+        return {"ok": True}
+
+    @app.post("/api/settings")
+    def settings_set(body: dict = Body(...)):
+        """Change settings. With a parent PIN set, the PIN has to come along. "new_pin" sets the
+        PIN (4 to 8 digits) and "" removes it. Costs no request."""
+        _need_pin(body)
+        new_pin = body.get("new_pin")
+        if new_pin is not None and new_pin != "" and not config.valid_pin(new_pin):
+            raise HTTPException(400, "a PIN is 4 to 8 digits")
+        changes = body.get("set") if isinstance(body.get("set"), dict) else {}
+        return {"ok": True, "settings": engine.set_prefs(changes, new_pin=new_pin)}
+
     @app.post("/api/rotate")
     def rotate():
         degrees = engine.rotate()

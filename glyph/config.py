@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import os
+import re
+import secrets
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -196,6 +200,77 @@ def save_rotation(degrees: int) -> None:
         pass
 
 
+# --- What a parent can set on the web page (the Settings tab) ------------------
+# Kept per computer, next to the sessions (not in git). A file that is missing or unreadable means
+# "nothing set": Glyph then behaves exactly as it did before there were settings.
+PREFS_FILE = ROOT / "sessions" / "settings.json"
+# How the student's level is put to the vision model.
+LEVELS = {"elementary": "elementary school", "middle": "middle school", "high": "high school", "college": "college"}
+LANGUAGES = ("English", "Korean", "Spanish", "Chinese", "Japanese", "French", "German", "Hindi", "Vietnamese", "Portuguese", "Arabic")
+NUDGE_CHOICES = (0, 60, 90, 180, 300)  # seconds without writing before the "keep going" card; 0 = never
+
+
+def clean_prefs(raw) -> dict:
+    """Settings as Glyph uses them, whatever was in the file or sent by the page. Unknown keys and
+    values that are not one of the choices are dropped."""
+    raw = raw if isinstance(raw, dict) else {}
+    out = {"off": [], "level": "", "language": "", "nudge_seconds": None, "start_mode": "", "pin": ""}
+    off = raw.get("off")
+    if isinstance(off, (list, tuple)):
+        out["off"] = [a for a in ACTIONS if a in off]
+    if raw.get("level") in LEVELS:
+        out["level"] = raw["level"]
+    if raw.get("language") in LANGUAGES:
+        out["language"] = raw["language"]
+    try:
+        if raw.get("nudge_seconds") is not None and int(raw["nudge_seconds"]) in NUDGE_CHOICES:
+            out["nudge_seconds"] = int(raw["nudge_seconds"])
+    except (TypeError, ValueError):
+        pass
+    if isinstance(raw.get("start_mode"), str):
+        out["start_mode"] = raw["start_mode"].strip().lower()[:24]
+    pin = raw.get("pin")
+    if isinstance(pin, str) and re.fullmatch(r"[0-9a-f]{16}:[0-9a-f]{64}", pin):
+        out["pin"] = pin  # salt:hash, never the PIN itself
+    return out
+
+
+def load_prefs(path: Path = None) -> dict:
+    try:
+        return clean_prefs(json.loads((path or PREFS_FILE).read_text(encoding="utf-8")))
+    except (OSError, ValueError):
+        return clean_prefs(None)
+
+
+def save_prefs(prefs: dict, path: Path = None) -> None:
+    path = path or PREFS_FILE
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(clean_prefs(prefs), indent=2), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def valid_pin(pin) -> bool:
+    return isinstance(pin, str) and re.fullmatch(r"[0-9]{4,8}", pin) is not None
+
+
+def pin_lock(pin: str) -> str:
+    """What is stored for a parent PIN: a random salt and the hash of salt + PIN."""
+    salt = secrets.token_hex(8)
+    return salt + ":" + hashlib.sha256((salt + pin).encode()).hexdigest()
+
+
+def pin_ok(prefs: dict, pin) -> bool:
+    """True when no PIN is set, or when `pin` is the one that was set."""
+    stored = (prefs or {}).get("pin") or ""
+    if not stored:
+        return True
+    salt, _, want = stored.partition(":")
+    got = hashlib.sha256((salt + str(pin or "")).encode()).hexdigest()
+    return hmac.compare_digest(got, want)
+
+
 def load_legend() -> dict:
     """symbols.json maps each symbol, mark and highlight color to what it does, and says which
     of them each mode uses."""
@@ -239,6 +314,13 @@ def legend_for(legend: dict, mode: str = "") -> dict:
         out["marks"].update({k: v for k, v in (spec.get("marks") or {}).items() if k in use and k in MARKS and v in ACTIONS})
     else:
         use = [s.get("name") for s in legend.get("symbols", [])] + list(legend.get("marks", {}))
+    # Marks a parent turned off (the Settings tab) are not in the legend at all: the vision model is
+    # never told about them, so they get no answer. "off" lists the ones this mode would have had.
+    off = set((legend.get("prefs") or {}).get("off") or [])
+    had = {s.get("action") for s in out.get("symbols", [])} | set(out.get("marks", {}).values())
+    out["symbols"] = [s for s in out.get("symbols", []) if s.get("action") not in off]
+    out["marks"] = {k: v for k, v in out.get("marks", {}).items() if v not in off}
+    out["off"] = [a for a in ACTIONS if a in off and a in had]
     # The actions in the order the mode lists its marks: the order they are shown in on the web page.
     action = {s.get("name"): s.get("action") for s in out.get("symbols", [])}
     action.update(out.get("marks", {}))
