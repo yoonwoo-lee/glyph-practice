@@ -82,12 +82,12 @@ with fake answers so everything else can still be tested.
 3. Get the whole sheet in the picture. If the mount is not tall enough, use the phone's **0.5x lens**:
    click the Video (camera) icon in the Mac's menu bar while Glyph runs, turn Center Stage off, and
    pick 0.5x. All four corners should show, with some desk around them, and the text should be sharp.
-4. In the browser, the camera picture shows large while you put the page down. Once Glyph has the
-   sheet, the picture moves to the bottom left corner as a small flat view of the page, with blue
+4. In the browser, the camera is the tall card on the left. With no page it shows the camera
+   picture inside a dashed frame; once Glyph has the sheet it shows the page, flattened, with
    corner brackets when it is locked on. If the text is sideways or upside down, click **Rotate**
-   under it until it is upright (Glyph remembers the turn for the next start). Click the small
-   page to open it full size: each answer is pinned to its mark, and the small picture in its
-   corner swaps between the page and the camera. **Back to answers** (or Esc) closes it.
+   under it until it is upright (Glyph remembers the turn for the next start). Click the page
+   to open it full size: each answer is pinned to its mark, and the small picture in its corner
+   swaps between the page and the camera. **Back to answers** (or Esc) closes it.
 5. A new sheet is read once in full as soon as it is steady, so marks already on it get answered.
    Then try each mark from the table above. **Lift your hand off the sheet** after drawing. A pink
    frame labelled "Reading" closes on the mark and a pink bar sweeps the page; the frame turns blue

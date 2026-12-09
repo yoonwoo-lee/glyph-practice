@@ -112,6 +112,43 @@ The README covers how to run it; this file covers the why and the plan.
   whole sheet gives no `at`, so no pin. Under 900 px wide the small page floats over the bottom
   left of the answers. Colors, type, the card, the skeletons, the opening lines, Settings and the
   bottom bar are as on `unslop`. 95 checks (21 + 9 + 65).
+- **Dec 8, 21:43, the viewfinder (branch `viewfinder`, cut from `answer-first`; he has not seen
+  it). This is the current look and layout; where it differs from anything above or below, this
+  holds.** That evening he turned down, in order: the corner layout above ("not that good"), a
+  flat blue look (`product-look`, "still feels very AIy"), a warm paper look (`claude-look`), and
+  a light pass on the pink and blue page with the Impeccable skill (`impeccable`, "doesn't look
+  like much changed"). Those branches are left as they are: do not build on them. Then he sent a
+  reference, a screenshot of a document-scanner site, and asked for "layout one again, but the
+  camera part is more centered or vertically rectangular", with the reference's hover motion.
+  **Layout:** a centered pair under one top bar: the camera as a tall card (400 px at most) and
+  the answers beside it (640 px at most). The card never moves (`chooseSeat` only knows `rail`
+  and `open` now; the `slot` in the opening is unused). Its height follows the picture
+  (`layout()`); with no page it stays a tall dashed frame with the camera picture in it. Its
+  header has two readouts (`#capWhat`: Camera or Page n; `#capWord`: Live, Reading, Hold still,
+  Covered, No page). A click on the page still opens it full size with the pins.
+  **Look (a direction taken from the reference, not a copy: Glyph's own name, logo and content):**
+  a warm near-black room (`--bg` `#14110F`) with a faint grid and one warm light from above;
+  cream text; **one accent, orange** (`--accent` `#EC6F38`; a dusty rose `#E8799D` in Humanities,
+  with the light crossfading) for what is live: the mark being read, the current tab, the edge a
+  control gets under the pointer. Surfaces are a shade lighter with a hairline, dashed where
+  something waits. **Three typefaces, one job each** (all bundled, OFL): Besley, a Clarendon, for what leads
+  (the opening line with a stroke of highlighter under it, the first sentence of an answer on
+  its own line, the name in italic), JetBrains Mono in small capitals for readouts and labels,
+  Archivo for what is read or pressed. The old color names (`--paper`, `--sky`, `--pink`,
+  `--pen`) are kept and point at the new values; the new rules sit in one block of the
+  stylesheet, "the viewfinder look", before the narrow-window rules.
+  **Hover motion he asked for:** quiet buttons take the accent edge and a ring and lift 1px;
+  End session is cream on an orange edge that it lifts away from and presses into; a tab's
+  underline grows from the left; the two sheets behind the camera card fan out and its edge
+  warms; the open tile on the page lifts; rows of earlier answers and of the legend tint, their
+  icon takes the accent and their picture tips; toggles and selects get the ring; the settings
+  button turns a quarter; pins lift. All of it stops under "reduce motion".
+  Also on this branch: the Impeccable skill (see the `impeccable` branch's note: `.claude/skills`,
+  `.claude/agents`, `.impeccable/config.json`) and `PRODUCT.md`. Printing the study guide sets
+  the colors back to dark on white. Impeccable's detector is clean on the page. It flagged, and
+  these were fixed: labels under 11px, a box inside the camera card (the no-page message is words
+  on a scrim now), a skipped heading level, and Fraunces as an overused face (hence Besley). One
+  note stays, as advice only: the grid behind the page, which is in his reference. 95 checks.
 - **Look:** a light sky blue `#45B6EC`, white `#FCFFFF` and hot pink `#D83995` (from Yoon Woo's reference,
   Nov 19; he asked for the blue lighter than the reference's `#0593C6`, which now only adds depth in one corner).
   The colors must **blend**: one field of sky blue with a pink bloom runs behind the whole window, and

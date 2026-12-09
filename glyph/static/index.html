@@ -7,30 +7,39 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FCFFFF'/%3E%3Cg fill='none' stroke-width='4.2' stroke-linecap='round'%3E%3Cpath d='M24.6 9.6A10.6 10.6 0 1 0 26.6 16' stroke='%23062A40'/%3E%3Cpath d='M26.6 16H17.4' stroke='%23C24C8E'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="/static/fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  /* Two families. Archivo for the interface; Newsreader, a book face, for what Glyph says. */
+  /* Three families, each with one job. Besley, a Clarendon (the letter of dictionaries and
+     school books), for what leads: the opening line, the first sentence of an answer, the
+     name. JetBrains Mono for readouts and labels,
+     as on a camera. Archivo for everything that is read or pressed. */
   @font-face { font-family: "Archivo"; src: url(/static/fonts/Archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
-  @font-face { font-family: "Newsreader"; src: url(/static/fonts/Newsreader.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+  @font-face { font-family: "Besley"; src: url(/static/fonts/Besley.woff2) format("woff2"); font-weight: 400 900; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Besley"; src: url(/static/fonts/Besley-Italic.woff2) format("woff2"); font-weight: 400 900; font-style: italic; font-display: swap; }
+  @font-face { font-family: "JetBrains Mono"; src: url(/static/fonts/JetBrainsMono.woff2) format("woff2"); font-weight: 100 800; font-display: swap; }
 
-  /* One field of color runs behind the left half: sky blue with a pink glow melting into it
-     (warm peach in Humanities). The sheet lies on it; the answers are a white panel beside it.
-     Pink is whatever Glyph is reading right now, and the student's mark beside each answer. */
+  /* A viewfinder (Dec 8, from the reference he sent). A warm near-black room with a faint grid;
+     cream text; one accent, orange (a dusty rose in Humanities), for what is live: the mark
+     being read, the current tab, the edge a button gets under the pointer. Surfaces are a shade
+     lighter than the room and edged with a hairline, dashed where something is waiting.
+     The names from the earlier looks (--paper, --sky, --pink, --pen) are kept and point here. */
   :root {
-    --sky: #45B6EC; --sky-deep: #0B7FB0; --sky-pale: #E6F6FD;
-    --pink: #E56BAE; --pink-deep: #C24C8E; --pink-soft: #F3A3D0;
-    --paper: #FCFFFF; --raised: var(--sky-pale);
-    --ink: #062A40; --ink-2: #45667A; --ink-3: #5B7A8C; --on-field: color-mix(in srgb, var(--ink) 78%, transparent);
-    --hair: rgba(6,42,64,.10); --hair-2: rgba(6,42,64,.18);
-    --pen: var(--pink-deep); --page-shadow: rgba(124,92,214,.78);
-    --blend: linear-gradient(125deg, var(--sky) 0%, #A996DD 50%, var(--pink) 100%);
-    --good: #0E7A3B; --bad: #C4281C;
+    --bg: #14110F; --surface: #1C1815; --surface-2: #26201C; --cream: #F2E8DA;
+    --ink: #F2E8DA; --ink-2: #BDB0A0; --ink-3: #94887B; --on-field: var(--ink-2);
+    --hair: rgba(242,232,218,.12); --hair-2: rgba(242,232,218,.24); --grid: rgba(242,232,218,.028);
+    --accent: #EC6F38; --accent-dim: rgba(236,111,56,.36); --accent-ring: rgba(236,111,56,.28); --accent-deep: #C9531F;
+    --glow: rgba(124,64,34,.40);
+    --paper: var(--surface); --raised: var(--surface-2);
+    --sky: var(--accent); --sky-deep: var(--accent-deep); --sky-pale: var(--surface-2);
+    --pink: var(--accent); --pink-deep: var(--accent); --pink-soft: var(--accent-dim); --pen: var(--accent);
+    --page-shadow: rgba(0,0,0,.6); --blend: linear-gradient(var(--hair-2), var(--hair-2));
+    --good: #62C083; --bad: #F2705C;
     --yellow: #FFE234; --green: #5ED67E; --blue: #62BEFF; --hl-pink: #FF78BE;
     --font: "Archivo", "Helvetica Neue", "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
-    --book: "Newsreader", Georgia, "Times New Roman", serif;
+    --book: "Besley", Georgia, "Times New Roman", serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     --ease: cubic-bezier(.22, 1, .36, 1);
-    --lift-1: 0 1px 2px rgba(6,42,64,.08); --lift-2: 0 8px 24px rgba(6,42,64,.10);
+    --lift-1: 0 1px 2px rgba(0,0,0,.4); --lift-2: 0 16px 40px -12px rgba(0,0,0,.6);
   }
-  /* Humanities: warm peach where STEM is sky blue. The small things change at once; the field crossfades. */
-  :root[data-mode="editor"] { --sky: #F4A98C; --sky-deep: #B4532F; --sky-pale: #FDEEE6; --page-shadow: rgba(222,84,160,.72); }
+  :root[data-mode="editor"] { --accent: #E8799D; --accent-dim: rgba(232,121,157,.34); --accent-ring: rgba(232,121,157,.28); --accent-deep: #C4517A; }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
   body { margin: 0; font: 400 15px/22px var(--font); color: var(--ink); background: var(--sky); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
@@ -41,24 +50,10 @@
   svg.g { width: 1em; height: 1em; flex: none; }
   .gmark .ring { stroke: var(--ink); } .gmark .bar { stroke: var(--pink); }
 
-  /* The field: two still layers, sky and peach, and the peach one fades in for Humanities (a
-     crossfade costs no repaint of the window). Over both, one soft pink glow from the bottom left. Nothing drifts. */
-  .app { display: grid; grid-template-columns: minmax(232px, 1fr) minmax(0, 880px) minmax(24px, 1fr); grid-template-rows: 64px minmax(0, 1fr); height: 100vh; min-height: 620px;
-    position: relative; isolation: isolate; overflow: hidden;
-    background:
-      radial-gradient(46% 40% at 56% 3%, rgba(222,244,254,.88), transparent 72%),
-      radial-gradient(34% 32% at 5% 6%, rgba(5,147,198,.42), transparent 72%),
-      linear-gradient(150deg, #2CA5DE 0%, #45B6EC 44%, #8FD6F6 100%); }
-  .app::after { content: ""; position: absolute; inset: 0; z-index: -3; pointer-events: none; opacity: 0; transition: opacity .4s var(--ease);
-    background:
-      radial-gradient(46% 40% at 56% 3%, rgba(255,241,230,.88), transparent 72%),
-      radial-gradient(34% 32% at 5% 6%, rgba(226,120,84,.5), transparent 72%),
-      linear-gradient(150deg, #EF9A7A 0%, #F4A98C 44%, #F8C9AE 100%); }
+  /* The room's own rules are further down ("the viewfinder look"). Here only what the window needs. */
+  .app { display: grid; height: 100vh; min-height: 620px; position: relative; isolation: isolate; overflow: hidden; }
+  .app::after { content: ""; position: absolute; inset: 0; z-index: -3; pointer-events: none; opacity: 0; transition: opacity .4s var(--ease); }
   :root[data-mode="editor"] .app::after { opacity: 1; }
-  .app::before { content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none;
-    background:
-      radial-gradient(54% 50% at 9% 90%, rgba(229,107,174,.74), rgba(229,107,174,.34) 46%, rgba(229,107,174,0) 80%),
-      radial-gradient(34% 50% at 11% 50%, rgba(236,140,192,.44), rgba(236,140,192,0) 78%); }
 
   /* ================= answer first (Dec 8) =================
      One column of answers in the middle of the field. The page view is small, in the corner
@@ -96,9 +91,7 @@
 
   /* The sheet, flattened, lying on the field. */
   .stage { position: relative; min-height: 0; }
-  .stage::before { content: ""; position: absolute; inset: -9% -7%; pointer-events: none; opacity: 0; transition: opacity .4s var(--ease);
-    background: radial-gradient(48% 46% at 50% 54%, rgba(229,107,174,.40), rgba(229,107,174,.14) 55%, rgba(229,107,174,0) 74%); }
-  .stage.scanning::before { opacity: 1; }
+
   .fit { position: absolute; background: var(--paper); box-shadow: 0 0 0 2px var(--paper), 0 30px 60px -18px var(--page-shadow), 0 10px 22px -12px var(--page-shadow); transition: box-shadow .2s var(--ease); }
   .fit > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .fit > svg.hud { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -144,11 +137,11 @@
   /* ---- where the page view sits ---- */
   /* Small, in the corner: a tap opens it. No camera inset, no notes: the picture and Rotate. */
   .rail .stage { height: 280px; }
-  .rail .stage::before { inset: -18% -40% -18% -30%; }
+
   .rail .fit { box-shadow: 0 0 0 2px var(--paper), 0 14px 28px -12px var(--page-shadow); }
   .rail .stage.scanning .fit { box-shadow: 0 0 0 2px var(--pink), 0 14px 28px -12px var(--page-shadow); }
   .rail .under { justify-content: flex-start; margin-top: 12px; }
-  .rail .pip, .rail .empty, .rail .note, .slot .pip, .slot .empty, .slot .note, .slot .under, .slot .pins, .slot .stage::before { display: none; }
+  .rail .pip, .rail .empty, .rail .note, .slot .pip, .slot .empty, .slot .note, .slot .under, .slot .pins { display: none; }
   .zoom { display: none; position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
   .rail .zoom { display: block; }
   .zoom svg { position: absolute; right: 6px; top: 6px; width: 24px; height: 24px; padding: 4px; border-radius: 6px; background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--hair-2); }
@@ -403,20 +396,196 @@
   .foot .btn { margin-left: auto; }
   .c-yellow { background: var(--yellow); } .c-green { background: var(--green); } .c-blue { background: var(--blue); } .c-pink { background: var(--hl-pink); }
 
+  /* ================= the viewfinder look ================= */
+  body { background: var(--bg); color: var(--ink); }
+  :root { color-scheme: dark; accent-color: var(--accent); caret-color: var(--accent); }
+  ::selection { background: var(--accent); color: var(--bg); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .cap, .state, .label, .took, .tag, .seg button, .modes button, .pages, .pip span, .snip figcaption, .past .head span, .past li.pg, .about b, .textlink, .pinned header b, .hintcap
+    { font-family: var(--mono); text-transform: uppercase; letter-spacing: .14em; }
+
+  /* The room: near-black, a faint grid, one warm light from above (rose in Humanities, crossfaded). */
+  .app { grid-template-columns: minmax(24px, 1fr) minmax(280px, 400px) minmax(0, 640px) minmax(24px, 1fr); column-gap: 32px; grid-template-rows: 72px minmax(0, 1fr);
+    background:
+      radial-gradient(60% 46% at 50% 0%, var(--glow), transparent 72%),
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 32px,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 32px 100%,
+      var(--bg); }
+  .app::after { background: radial-gradient(60% 46% at 50% 0%, rgba(128,48,84,.42), transparent 72%); }
+
+  /* The top bar. */
+  .top { grid-column: 1 / -1; padding: 0 max(24px, calc((100vw - 1072px) / 2)); border-bottom: 1px solid var(--hair); gap: 16px; }
+  .brand .logo { width: 36px; height: 36px; border-radius: 10px; background: var(--cream); transition: transform .3s var(--ease); }
+  .brand .logo .gmark .ring { stroke: var(--bg); }
+  .brand .logo:hover { transform: rotate(-8deg); }
+  .brand .word { font-family: var(--book); font-style: italic; font-weight: 600; font-size: 25px; letter-spacing: -.01em; }
+  .state { font-size: 11px; color: var(--ink-2); min-width: 0; white-space: nowrap; }
+  .state.wait .lamp { background: var(--ink-3); }
+  .modes { margin-left: 8px; padding: 3px; border-radius: 999px; background: transparent; box-shadow: inset 0 0 0 1px var(--hair-2); transition: box-shadow .2s var(--ease); }
+  .modes:hover { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-ring); }
+  .modes button { height: 28px; border-radius: 999px; font-size: 11px; color: var(--ink-2); transition: color .2s var(--ease); }
+  .modes button:hover { color: var(--ink); }
+  .modes button[aria-pressed="true"] { color: var(--bg); }
+  .modes .thumb { top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n, 2)); border-radius: 999px; background: var(--cream); box-shadow: none; }
+  .modes.ready .thumb { transition: transform .3s var(--ease); }
+
+  /* The camera: a tall card in the middle of the window, two loose sheets behind it. */
+  .rail { grid-column: 2; grid-row: 2; justify-content: flex-start; padding: 28px 0 32px; }
+  .rail .home { position: relative; flex: none; display: flex; max-width: none; min-height: 0; }
+  .rail .home::before, .rail .home::after { content: ""; position: absolute; inset: 0; z-index: -1; border: 1px solid var(--hair); border-radius: 22px; pointer-events: none; transition: transform .4s var(--ease), border-color .3s var(--ease); }
+  .rail .home::before { transform: rotate(-1.3deg) translateY(-7px); }
+  .rail .home::after { transform: rotate(1deg) translate(8px, 5px); }
+  .rail .home:hover::before { transform: rotate(-2.6deg) translate(-4px, -10px); border-color: var(--hair-2); }
+  .rail .home:hover::after { transform: rotate(2.1deg) translate(13px, 8px); border-color: var(--hair-2); }
+  .rail .seat, .open .seat { flex: 1; padding: 14px 16px 16px; border: 1px solid var(--hair-2); border-radius: 20px; background: var(--surface); box-shadow: var(--lift-2); transition: border-color .3s var(--ease); }
+  .rail .home:hover .seat { border-color: color-mix(in srgb, var(--accent) 60%, var(--hair-2)); }
+  .cap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 2px 12px; font-size: 11px; line-height: 16px; color: var(--ink-3); }
+  .cap .live { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-2); }
+  .cap .live.busy { color: var(--accent); } .cap .live.busy .lamp { background: var(--accent); animation: pulse 1.2s ease-in-out infinite; }
+  .cap .live.off .lamp { background: var(--ink-3); }
+  .rail .stage { flex: none; height: 440px; min-height: 0; border-radius: 12px; }
+  .stage.nopage { box-shadow: inset 0 0 0 1px var(--surface), inset 0 0 0 100vmax rgba(0,0,0,.18); outline: 1.5px dashed var(--accent-dim); outline-offset: -1px; }
+  .fit, .rail .fit { background: #000; box-shadow: 0 0 0 1px var(--hair-2), 0 18px 40px -18px rgba(0,0,0,.9); }
+  .stage.scanning .fit, .rail .stage.scanning .fit { box-shadow: 0 0 0 2px var(--accent), 0 18px 40px -18px rgba(0,0,0,.9); }
+  .sweep { border-top-color: var(--accent); }
+  .sweep::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 56px; background: linear-gradient(to top, var(--accent-dim), transparent); }
+  .stage.taking .sweep::before { display: none; }
+  .rail .under { justify-content: space-between; margin-top: 14px; }
+  .hintcap { font-size: 11px; color: var(--ink-3); }
+  .open .hintcap { visibility: hidden; }
+  .zoom svg { right: 10px; top: 10px; width: 30px; height: 30px; padding: 6px; border-radius: 8px; background: var(--cream); color: var(--bg); box-shadow: 3px 3px 0 var(--accent); transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+  .zoom:hover svg, .zoom:focus-visible svg { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--accent); }
+  .hud .tag text { fill: #14110F; font: 600 11px var(--mono); letter-spacing: .08em; }
+  .hud .tag.read rect { fill: var(--cream); } .hud .mark.read { stroke: var(--accent-deep); }
+  .hud .cover { fill: rgba(20,17,15,.14); stroke: #14110F; }
+  .hud .sheet-dot { fill: var(--accent); }
+  .empty { background: rgba(20,17,15,.74); border-radius: 12px; }   /* words over the picture, on a scrim: not a box inside the card */
+  .empty div { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .empty b { font-family: var(--book); font-size: 22px; line-height: 28px; font-weight: 600; margin-bottom: 4px; }
+  .pip { background: #000; box-shadow: 0 0 0 1px var(--hair-2), var(--lift-2); transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+  .pip:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-ring), var(--lift-2); }
+  .pip span { font-size: 11px; background: var(--surface); }
+
+  /* Buttons. A quiet one is an outline that takes the accent and a ring under the pointer.
+     The one that ends the session is cream, with an orange edge it lifts away from. */
+  .tools button, .sheet .acts button, .mini { height: 34px; padding: 0 16px; border-radius: 999px; background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--hair-2); transition: box-shadow .2s var(--ease), transform .2s var(--ease); }
+  .tools button:hover, .sheet .acts button:hover, .mini:hover { background: transparent; transform: translateY(-1px); box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-ring); }
+  .tools button:active, .sheet .acts button:active, .mini:active { transform: scale(.97); }
+  .gear { width: 36px; height: 36px; border-radius: 50%; color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--hair-2); transition: box-shadow .2s var(--ease), color .2s var(--ease), transform .4s var(--ease); }
+  .gear:hover, .gear.on { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-ring); }
+  .gear:hover { transform: rotate(90deg); }
+  .btn { height: 44px; padding: 0 22px; border-radius: 12px; background: var(--cream); color: var(--bg); font-weight: 600; box-shadow: 4px 4px 0 var(--accent); transition: transform .18s var(--ease), box-shadow .18s var(--ease), background-color .18s var(--ease); }
+  .btn:hover { background: #FFF8EE; transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--accent); }
+  .btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--accent); }
+  .btn.quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--hair-2); }
+  .btn.quiet:hover { background: transparent; transform: translateY(-1px); box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-ring); }
+
+  /* The answers: a column beside the camera, straight on the room. */
+  .say { grid-column: 3; margin: 0; background: transparent; border-radius: 0; }
+  .bar { min-height: 60px; padding: 0 8px 0 4px; border-bottom: 1px dashed var(--hair-2); }
+  .seg { gap: 28px; }
+  .seg button { position: relative; height: 60px; font-size: 11px; color: var(--ink-3); }
+  .seg button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease); }
+  .seg button:hover { color: var(--ink); } .seg button:hover::after { transform: scaleX(.45); }
+  .seg button.on { color: var(--ink); font-weight: 500; box-shadow: none; } .seg button.on::after { transform: scaleX(1); }
+  .seg .n { font-family: var(--mono); letter-spacing: 0; }
+  .pages { font-size: 11px; } .pages button { font-family: var(--mono); }
+  .pages button.on { background: var(--cream); color: var(--bg); }
+  .ask button { background: var(--cream); color: var(--bg); } .ask button.no { background: transparent; color: var(--ink); }
+  .pane { padding: 28px 8px 24px 4px; }
+  .label { font-size: 11px; color: var(--ink-3); }
+  .label::after { height: 0; background: none; border-top: 1px dashed var(--hair-2); }
+  .reading { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+
+  /* The opening: one line, large, with a stroke of highlighter under it. */
+  .hello { gap: 20px; font-family: var(--book); font-size: clamp(34px, 3.1vw, 46px); line-height: 1.1; font-weight: 600; letter-spacing: -.02em; color: var(--ink); }
+  .lead { margin: 0; max-width: 11.5em; font: inherit; letter-spacing: inherit; text-wrap: balance; }
+  #helloLine { padding: 0 .1em; background: linear-gradient(transparent 60%, var(--accent-dim) 60%, var(--accent-dim) 94%, transparent 94%); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .hello small { margin-top: 0; font: 400 16px/24px var(--font); letter-spacing: 0; color: var(--ink-2); }
+  .hello > svg.gmark { width: 56px; height: 56px; }
+  .hello .big { width: 208px; height: 122px; margin-bottom: 4px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hair-2); }
+  .textlink { margin-top: 4px; padding-bottom: 4px; font-size: 11px; color: var(--ink); text-decoration: none; background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 100% / 100% 1px; transition: background-size .3s var(--ease), color .2s var(--ease); }
+  .textlink:hover { color: var(--accent); background-size: 100% 2px; }
+
+  /* The newest answer. Its first sentence leads, in the display face. */
+  .now { padding: 24px; border: 1px solid var(--hair-2); border-radius: 18px; background: var(--surface); box-shadow: none; }
+  .now.error { border-color: var(--bad); background: var(--surface); }
+  .tag { height: 28px; padding: 0 12px 0 10px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--hair-2); font-size: 11px; font-weight: 500; color: var(--ink); }
+  .tag svg { color: var(--accent); font-size: 15px; }
+  .took { font-size: 11px; color: var(--ink-3); }
+  .words, .words.mid, .words.long { font-family: var(--font); font-size: 17px; line-height: 26px; font-weight: 400; }
+  .words mark { display: block; margin-bottom: 10px; font-family: var(--book); font-size: 27px; line-height: 1.18; font-weight: 500; letter-spacing: -.012em; color: var(--ink); }
+  .words.mid mark { font-size: 24px; } .words.long mark { font-size: 21px; }
+  .words .term { margin-bottom: 12px; font-family: var(--book); font-size: 32px; line-height: 1.1; font-weight: 600; letter-spacing: -.02em; }
+  .words .term mark { display: inline-block; margin: 0; font: inherit; letter-spacing: inherit; color: var(--ink); }
+  .now.define .term mark { padding: 0 .1em; background: linear-gradient(transparent 60%, var(--accent-dim) 60%, var(--accent-dim) 94%, transparent 94%); }
+  .about { border-top: 1px dashed var(--hair-2); } .about b { font-size: 11px; line-height: 20px; color: var(--ink-3); }
+  .snip { margin: 0; transform: none; }
+  .snip img { border: 0; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px var(--hair-2); }
+  .snip figcaption { font-size: 11px; }
+  .bone { background: rgba(242,232,218,.09); }
+
+  /* Earlier answers, saved highlights, the study guide, the legend, settings. */
+  .past li { margin: 0 -10px; padding: 12px 10px; border-radius: 12px; transition: background-color .2s var(--ease); }
+  .past li:last-child { padding-bottom: 12px; }
+  .past li:not(.pg):hover { background: var(--surface); }
+  .past .dot { color: var(--ink-3); transition: color .2s var(--ease); } .past li:hover .dot { color: var(--accent); }
+  .past .head b { font-weight: 600; } .past .head span { font-size: 11px; letter-spacing: .06em; }
+  .past .thumb { background: #fff; transition: transform .3s var(--ease); } .past li:hover .thumb { transform: scale(1.06) rotate(-1.5deg); }
+  .past li.pg { margin: 0; padding: 8px 0; font-size: 11px; }
+  .group { background: var(--surface); box-shadow: inset 0 0 0 1px var(--hair-2); }
+  .sheet { border: 1px solid var(--hair-2); border-radius: 18px; background: var(--surface); }
+  #guideText h1 { font-family: var(--book); font-size: 36px; line-height: 40px; font-weight: 600; letter-spacing: -.02em; }
+  #guideText h2 { font-family: var(--book); font-weight: 600; background: none; border-bottom: 1px dashed var(--hair-2); }
+  .blank h3 { font-family: var(--book); font-weight: 600; letter-spacing: -.02em; }
+  .marks { border-top: 1px dashed var(--hair-2); }
+  .markrow { margin: 0 -10px; padding: 12px 10px; border-bottom: 1px dashed var(--hair); border-radius: 10px; transition: background-color .2s var(--ease); }
+  .markrow:hover { background: var(--surface); }
+  .markrow svg, .setrow svg.art { background: var(--surface); box-shadow: inset 0 0 0 1px var(--hair); transition: transform .3s var(--ease); }
+  .markrow:hover svg { transform: scale(1.05); }
+  .art .ln { fill: rgba(242,232,218,.16); }
+  .setrow { border-bottom: 1px dashed var(--hair); }
+  .say select { background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%23BDB0A0' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center / 12px; transition: box-shadow .2s var(--ease); }
+  .say select:hover, .say input.pin:hover { box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-ring); }
+  .tog { background: rgba(242,232,218,.2); transition: background-color .2s var(--ease), box-shadow .2s var(--ease); }
+  .tog::after { background: var(--cream); box-shadow: none; }
+  .tog[aria-checked="true"] { background: var(--accent); }
+  .tog:hover { box-shadow: 0 0 0 4px var(--accent-ring); }
+  .lockbox h3 { font-family: var(--book); font-weight: 600; }
+  .foot { padding: 16px 14px 24px 4px; border-top: 1px dashed var(--hair-2); }
+
+  /* The page opened, each answer pinned to its mark. */
+  .open { grid-template-columns: minmax(0, 1fr) minmax(280px, 420px); gap: 32px; padding: 28px max(24px, calc((100vw - 1320px) / 2)) 32px; }
+  .open .seat { flex: 1; }
+  .pinned { border: 1px solid var(--hair-2); border-radius: 20px; background: var(--surface); }
+  .pinned header { border-bottom: 1px dashed var(--hair-2); } .pinned header b { font-size: 11px; font-weight: 500; color: var(--ink-2); }
+  .prow { border-bottom: 1px dashed var(--hair); transition: color .2s var(--ease); }
+  .prow:hover .dot { color: var(--accent); }
+  .prow b { font-weight: 600; }
+  .prow.sel p { font-family: var(--font); font-size: 16px; line-height: 24px; color: var(--ink); }
+  .pin { background: var(--cream); color: var(--bg); box-shadow: 0 0 0 2px var(--bg), 3px 3px 0 var(--accent); transition: transform .18s var(--ease), box-shadow .18s var(--ease); }
+  .pin:hover { transform: translate(0, calc(-100% - 4px)); box-shadow: 0 0 0 2px var(--bg), 5px 5px 0 var(--accent); }
+  .pin.sel { background: var(--accent); color: var(--bg); box-shadow: 0 0 0 2px var(--bg); }
+  .rail .pin { width: 10px; height: 10px; background: var(--accent); box-shadow: 0 0 0 2px #fff; }
+
   @media (max-width: 620px) { .now .body.pic { grid-template-columns: minmax(0, 1fr); } .now .snip { max-width: 240px; margin-top: 16px; } }
   @media (max-width: 900px) {
-    /* A narrow window: the answers take the width, the small page view floats over their bottom left corner. */
-    .app { grid-template-columns: 12px minmax(0, 1fr) 12px; }
+    /* A narrow window: the answers take the width, the camera is a small card over their bottom left corner. */
+    .app { grid-template-columns: 12px minmax(0, 1fr) 12px; column-gap: 0; }
     .top { padding: 0 12px; }
-    .say { margin-bottom: 12px; } .bar, .pane, .foot { padding-left: 16px; padding-right: 16px; }
-    .pane { padding-bottom: 176px; }
-    .rail { position: absolute; left: 24px; bottom: 24px; z-index: 4; width: 112px; padding: 0; }
-    .rail .under { display: none; }
-    .rail .stage { height: 150px; }
-    .open { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; padding: 0 12px 12px; }
+    .say { grid-column: 2; } .pane { padding-bottom: 196px; }
+    .rail { position: absolute; left: 20px; bottom: 20px; z-index: 4; width: 128px; padding: 0; }
+    .rail .home::before, .rail .home::after, .rail .cap, .rail .under { display: none; }
+    .rail .seat { padding: 6px; border-radius: 12px; }
+    .rail .stage { flex: none; height: 150px; }
+    .rail .zoom svg { right: 4px; top: 4px; width: 22px; height: 22px; padding: 4px; box-shadow: 2px 2px 0 var(--accent); }
+    .rail .pin { width: 7px; height: 7px; box-shadow: 0 0 0 1.5px #fff; }
+    .open { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; padding: 12px; }
     .markrow { grid-template-columns: 80px 1fr; } .markrow span { grid-column: 2; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .stage.scanning .sweep, .stage.taking .sweep { opacity: 0; } }
+  @media print { :root { --ink: #111; --ink-2: #333; --ink-3: #555; --hair: #ddd; --hair-2: #bbb; --surface: #fff; --paper: #fff; --accent: #B4491C; --accent-dim: #F6D9CB; }
+  }
   @media print { .top, .rail, .open, .bar, .foot, .acts, .app::before, .app::after { display: none !important; } body, .app, .say { background: #fff; border: 0; margin: 0; } .app { display: block; height: auto; overflow: visible; } .sheet { border: 0; padding: 0; background: #fff; } .now { box-shadow: none; } }
 </style>
 </head>
@@ -449,6 +618,7 @@
        small here in the corner, large in the opening while the page is put down, or opened full size. ============ -->
   <aside class="rail" aria-label="What __NAME__ sees"><div class="home" id="homeRail">
     <div class="seat" id="seat">
+      <div class="cap"><span id="capWhat">Camera</span><span class="live off" id="capLive"><span class="lamp"></span><span id="capWord">No page</span></span></div>
       <div class="stage" id="stage">
         <div class="fit" id="fit">
           <img id="view" alt="Live view of the paper">
@@ -462,6 +632,7 @@
         <button class="pip" id="pip" title="Swap the two pictures"><img id="pipImg" alt=""><span id="pipLabel">Camera</span></button>
       </div>
       <div class="under">
+        <span class="hintcap">Click the page to open it</span>
         <div class="tools">
           <button id="rotate" title="Turn the page if the text is sideways">Rotate</button>
         </div>
@@ -489,7 +660,7 @@
           <div class="home slot hide" id="homeSlot"></div>
           <svg class="gmark" id="helloLogo" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke-width="4.2" stroke-linecap="round"><path class="ring" d="M24.6 9.6A10.6 10.6 0 1 0 26.6 16"/><path class="bar" d="M26.6 16H17.4"/></g></svg>
           <svg class="art big hide" id="helloArt" viewBox="0 0 92 54" aria-hidden="true"></svg>
-          <span id="helloLine">Put your page under the camera</span><small id="helloSub">Keep all four corners in view</small>
+          <p class="lead"><span id="helloLine">Put your page under the camera</span></p><small id="helloSub">Keep all four corners in view</small>
           <button class="textlink hide" id="allMarks" type="button">See all marks</button>
         </div>
         </div></div>
@@ -607,13 +778,18 @@ const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 function layout() {
   const stage = $('stage'), img = $('view'), fit = $('fit');
   const iw = img.naturalWidth, ih = img.naturalHeight; if (!iw || !ih) return;
-  const pad = seatNow === 'open' ? 16 : 2, narrow = stage.clientWidth < 160;
-  // In the corner the picture is as wide as the rail and as tall as that makes it, up to a limit.
-  stage.style.height = seatNow === 'rail' ? Math.round(Math.min(narrow ? 150 : 320, (stage.clientWidth - 2 * pad) * ih / iw) + 2 * pad) + 'px' : '';
+  const pad = seatNow === 'open' ? 16 : 0;
+  // In the card beside the answers the picture decides the card's height: as tall as the page
+  // at the card's width, up to what the window allows. With no page it stays a tall frame.
+  if (seatNow === 'rail' && stage.clientWidth >= 200) {
+    const room = Math.max(200, stage.closest('.rail').clientHeight - 178);
+    const tall = stage.classList.contains('nopage') ? Math.min(440, room) : 0;
+    stage.style.height = Math.round(Math.min(room, Math.max(tall, stage.clientWidth * ih / iw))) + 'px';
+  } else stage.style.height = '';
   const sw = stage.clientWidth - 2 * pad, sh = stage.clientHeight - 2 * pad;
   const k = Math.min(sw / iw, sh / ih), w = Math.round(iw * k), h = Math.round(ih * k);
   fit.style.width = w + 'px'; fit.style.height = h + 'px';
-  fit.style.left = Math.round(pad + (seatNow === 'rail' ? 0 : (sw - w) / 2)) + 'px'; fit.style.top = Math.round(pad + (seatNow === 'rail' ? sh - h : (sh - h) / 2)) + 'px';
+  fit.style.left = Math.round(pad + (sw - w) / 2) + 'px'; fit.style.top = Math.round(pad + (sh - h) / 2) + 'px';
   $('hud').setAttribute('viewBox', '0 0 ' + w + ' ' + h);
   if (last) draw(last);
 }
@@ -711,7 +887,7 @@ function chooseSeat(s, atOnce) {
   const p = (s.view || {}).phase || 'none', marking = !!s.busy && s.reading !== 'page';
   const settingUp = p === 'none' || p === 'held' || p === 'settling';
   const mustLeave = seen || marking || tabNow !== 'feed';     // the opening is not on show: the picture cannot sit in it
-  let want = opened ? 'open' : mustLeave ? 'rail' : p === 'moving' ? (seatNow === 'open' ? 'rail' : seatNow) : settingUp ? 'slot' : 'rail';
+  let want = opened ? 'open' : 'rail';      // the camera card stays put: it is never moved into the opening (that was the Dec 8 corner layout)
   if (want !== seatNow) {
     if (want !== seatWant) { seatWant = want; seatSince = performance.now(); }
     // A sheet lost for a moment, or found for a moment, does not send the picture back and forth.
@@ -803,6 +979,12 @@ function showStatus(s) {
   $('state').className = 'state ' + (marking ? 'busy' : (watching || taking) ? '' : 'wait');
   $('stateText').textContent = marking ? 'Reading your mark' : taking ? 'Taking in the page' : (SAY[s.text] || s.text);
   chooseSeat(s);
+  // The camera card's two readouts: what is showing, and whether Glyph has the page.
+  const ph = v.phase || 'none';
+  $('capWhat').textContent = big === 'raw' ? 'Camera' : 'Page' + (s.page_no ? ' ' + s.page_no : '');
+  $('capWord').textContent = marking ? 'Reading' : ph === 'none' ? 'No page' : ph === 'covered' ? 'Covered' : (ph === 'settling' || ph === 'moving' || ph === 'held') ? 'Hold still' : 'Live';
+  $('capLive').className = 'live' + (marking ? ' busy' : ph === 'none' ? ' off' : '');
+  const wasNone = $('stage').classList.contains('nopage'); $('stage').classList.toggle('nopage', ph === 'none'); if (wasNone !== (ph === 'none')) layout();
   showGuide(v, taking);
   $('stage').classList.toggle('scanning', marking && big === 'page');
   $('stage').classList.toggle('taking', taking && big === 'page');
@@ -935,7 +1117,7 @@ function showNow(e, fresh) {
   else if (e.kind === 'practice') w.append(e.body);   // a new problem reads as one piece: nothing bold
   else { // the first sentence is bold
     const s = e.body.match(/^(.+?[.?!])(\s+[\s\S]*)?$/);
-    if (s && s[2]) w.append(el('mark', '', s[1]), s[2]); else w.append(el('mark', '', e.body));
+    if (s && s[2]) w.append(el('mark', '', s[1]), s[2].replace(/^\s+/, '')); else w.append(el('mark', '', e.body));      // the first sentence stands on its own line: the rest starts clean
   }
   body.append(w);
   if (m.snip) {
