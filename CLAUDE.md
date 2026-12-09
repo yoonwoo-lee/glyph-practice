@@ -86,6 +86,13 @@ The README covers how to run it; this file covers the why and the plan.
   the earlier ones. The bottom bar shows only where it is the one thing left to do: End session on
   Answers once there is an answer, Rebuild on the Study guide once there is a guide (`footShow`).
   Left on the left side: the name, the mode switch, the status, the sheet, the camera inset, Rotate.
+  **Dec 8, 19:05, "use skeleton loaders instead of spinners, show the shape of the content while
+  it loads".** While a mark is read, the newest-answer card is replaced by its outline: a tag, three
+  lines and the picture, as pale blocks that fade in and out (`#nowSkel`; the answer before it steps
+  aside, `.now.away`, and comes back if nothing was answered). While the study guide is built, the
+  outline of the guide (`#guideSkel`), shown only when the build takes longer than 150 ms. "Reading
+  your mark" stays as the words beside the heading; the line down the sheet stays. The same day he
+  asked whether side by side is the best layout: answered with options, nothing built (see HANDOFF).
 - **Look:** a light sky blue `#45B6EC`, white `#FCFFFF` and hot pink `#D83995` (from Yoon Woo's reference,
   Nov 19; he asked for the blue lighter than the reference's `#0593C6`, which now only adds depth in one corner).
   The colors must **blend**: one field of sky blue with a pink bloom runs behind the whole window, and
