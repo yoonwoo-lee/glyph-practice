@@ -93,6 +93,25 @@ The README covers how to run it; this file covers the why and the plan.
   outline of the guide (`#guideSkel`), shown only when the build takes longer than 150 ms. "Reading
   your mark" stays as the words beside the heading; the line down the sheet stays. The same day he
   asked whether side by side is the best layout: answered with options, nothing built (see HANDOFF).
+- **Dec 8, 20:51, "make the whole thing look less AI... professional like an actual product.
+  Change colors if you have to" (branch `product-look`, cut from `unslop`; he has not seen it).
+  Where this differs from the look notes above and below, this one holds.** He ran the
+  answer-first layout (branch `answer-first`, left as it is, not merged) and said "this one is not
+  that good", so the layout is side by side again. What read as AI was taken out: the sky-to-pink
+  blend, every gradient and glow, the colored shadows, the serif for answers, the tilted paper
+  clipping. Now: the left half is **one flat color**, the mode's (`#45B6EC` sky for STEM, `#F4A98C`
+  peach for Humanities, crossfaded), the right half is white, text is navy (`--ink` `#0B2233`).
+  **Pink is the pen only** (`--pen` `#C2327F`): the mark icon in a tag and in the legend
+  pictures, the edge and line on the sheet while a mark is read, the "Reading" label, the caret.
+  One typeface, Archivo, in 400, 500 and 600 (Newsreader is no longer loaded; the file is still
+  in `static/fonts`). The first sentence of an answer is 600 in ink, the rest regular a step
+  quieter. A surface is a solid fill and an edge is a 1px line: the newest answer and the study
+  guide are white cards with a grey line, 12px corners; the tag is a small pale label; the
+  close-up of the mark is a plain rounded picture. The primary button (End session, Build it
+  now) is solid navy with white text; the current page number too. The status is a white pill
+  on the field. The page view has a neutral shadow. Kept: the layout, every word on the page,
+  the one-thing opening, the skeletons, the letter-by-letter writing, the hand-drawn mark icons,
+  Settings. Only `index.html` changed (its stylesheet); `tune.html` is untouched. 94 checks.
 - **Look:** a light sky blue `#45B6EC`, white `#FCFFFF` and hot pink `#D83995` (from Yoon Woo's reference,
   Nov 19; he asked for the blue lighter than the reference's `#0593C6`, which now only adds depth in one corner).
   The colors must **blend**: one field of sky blue with a pink bloom runs behind the whole window, and
