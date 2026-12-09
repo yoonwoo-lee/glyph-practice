@@ -14,6 +14,31 @@ Entry format: date, who, then short bullets under **Done**, **Found** (bugs, sur
 
 ---
 
+## 2026-12-08 (22:30), Yoon Woo's Claude
+
+**Done.** Branch `viewfinder` (commit `1f8234c`), cut from `answer-first`, not merged. He found the
+Impeccable pass on the pink and blue page "doesn't look like much changed", then sent a
+reference (a screenshot of a document-scanner site) and asked for "layout one again, but the
+camera part is more centered or vertically rectangular", with hover motion like the reference.
+Built: the camera as a tall card beside the answers (it never moves; a click still opens the
+page with the pins), a dark warm look with one orange accent and three typefaces, and hover
+motion on every control. The full list is under "Dec 8, 21:43" in that branch's `CLAUDE.md`.
+The branch also carries the Impeccable skill and `PRODUCT.md`. 95 checks pass; Impeccable's
+detector is clean; every screen seen in a browser on `--demo --mock`, both modes, and at 760 px.
+
+**Found.**
+- His reference could only be seen as a still, so its hover motion was not copied: the motion
+  here was designed for Glyph in the same spirit.
+- The detector flagged Fraunces as an overused face, so the display serif is Besley.
+- It still notes the grid behind the page as a common generated-UI pattern (advice only). It is
+  in his reference, so it stays unless he says otherwise.
+
+**Need from the other side.**
+[open] Yoon Woo: run `viewfinder` (`git fetch origin && git checkout viewfinder`) and say
+whether this is the one; then which branch is merged into `main`. Five other look branches from
+tonight are unmerged and can be deleted once he has chosen: `answer-first`, `product-look`,
+`claude-look`, `impeccable` (and `unslop` if `viewfinder` wins). The older items below stay open.
+
 ## 2026-12-08 (21:50), Yoon Woo's Claude
 
 **Done.** Branch `impeccable` (commit `45c7412`), cut from `unslop`, not merged. He confirmed the
@@ -37,8 +62,8 @@ one typeface at fixed sizes, small fixes). The list is under "Dec 8, 21:18" in t
   not used; that is Yoon Woo's call.
 
 **Need from the other side.**
-[open] Yoon Woo: run `impeccable` (`git fetch origin && git checkout impeccable`) and say
-whether it stays; then which branch is merged into `main`. The older items below stay open.
+[done] Yoon Woo: say whether `impeccable` stays (no, "doesn't look like much changed": see the
+entry above). The older items below stay open.
 
 ## 2026-12-08 (21:20), Yoon Woo's Claude (after the 21:45 entry below; that one was timed late)
 
