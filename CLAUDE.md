@@ -93,6 +93,31 @@ The README covers how to run it; this file covers the why and the plan.
   outline of the guide (`#guideSkel`), shown only when the build takes longer than 150 ms. "Reading
   your mark" stays as the words beside the heading; the line down the sheet stays. The same day he
   asked whether side by side is the best layout: answered with options, nothing built (see HANDOFF).
+- **Dec 8, 21:18, Impeccable (branch `impeccable`, cut from `unslop`; he has not seen it).**
+  The same evening three other looks were tried on their own branches and he went back to
+  "the pink and blue one" each time (`answer-first`, `product-look`, `claude-look`: left as
+  they are, not merged; do not build on them). Then: "Set up Impeccable for me" (impeccable.style,
+  a design skill by Paul Bakaus, Apache 2.0). Installed for this project: the skill in
+  `.claude/skills/impeccable` (4.13.1), its helper agents in `.claude/agents`, the shared
+  config in `.impeccable/config.json`, and **`PRODUCT.md`** (who Glyph is for and what it is; he
+  confirmed "Both" kinds of student and the one-line description). The skill and agents were
+  copied from github.com/pbakaus/impeccable because the cloud workspace cannot reach
+  impeccable.style; on his Mac `npx impeccable install` would fetch the same thing. The
+  design-check hook is on in the config, but its entries live in `.claude/settings.local.json`,
+  which is per computer and not in git: on another computer run
+  `.claude/skills/impeccable/scripts/impeccable hooks on`. Usage data was turned off in the
+  workspace. No Impeccable account was made (`npx impeccable login` is optional).
+  He chose "Fix what looks AI", keeping pink and blue. The detector found nothing mechanical
+  on the page (two `<img>` without `src`, which the script fills: recorded as an exception in
+  the config), so the skill's craft floor was applied by hand: the gradient edge and the
+  colored glow are off the newest answer and the study guide (a 1px line and a neutral shadow),
+  the pink glow behind the sheet while a mark is read is gone (the pink edge and line stay), the
+  sheet's shadow is neutral, End session has no colored glow, a saved highlight shows its color
+  as a swatch in front of the name (not a bar down the side of the box), the close-up of the
+  mark is a plain picture (not tilted), one typeface (Archivo; answers at fixed sizes, the first
+  sentence 600), faint text is darker (`--ink-3` `#4D6B7D`, for contrast), and text selection,
+  the caret and form accents take the pink. **Kept:** the sky field with the pink glow, peach
+  in Humanities, pale pink End session, the layout and every word. 94 checks.
 - **Look:** a light sky blue `#45B6EC`, white `#FCFFFF` and hot pink `#D83995` (from Yoon Woo's reference,
   Nov 19; he asked for the blue lighter than the reference's `#0593C6`, which now only adds depth in one corner).
   The colors must **blend**: one field of sky blue with a pink bloom runs behind the whole window, and

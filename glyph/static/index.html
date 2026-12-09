@@ -7,9 +7,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23FCFFFF'/%3E%3Cg fill='none' stroke-width='4.2' stroke-linecap='round'%3E%3Cpath d='M24.6 9.6A10.6 10.6 0 1 0 26.6 16' stroke='%23062A40'/%3E%3Cpath d='M26.6 16H17.4' stroke='%23C24C8E'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preload" href="/static/fonts/Archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  /* Two families. Archivo for the interface; Newsreader, a book face, for what Glyph says. */
+  /* One family, Archivo: 400 to read, 500 for names and labels, 600 for what leads. */
   @font-face { font-family: "Archivo"; src: url(/static/fonts/Archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
-  @font-face { font-family: "Newsreader"; src: url(/static/fonts/Newsreader.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
 
   /* One field of color runs behind the left half: sky blue with a pink glow melting into it
      (warm peach in Humanities). The sheet lies on it; the answers are a white panel beside it.
@@ -18,24 +17,26 @@
     --sky: #45B6EC; --sky-deep: #0B7FB0; --sky-pale: #E6F6FD;
     --pink: #E56BAE; --pink-deep: #C24C8E; --pink-soft: #F3A3D0;
     --paper: #FCFFFF; --raised: var(--sky-pale);
-    --ink: #062A40; --ink-2: #45667A; --ink-3: #5B7A8C; --on-field: color-mix(in srgb, var(--ink) 78%, transparent);
+    --ink: #062A40; --ink-2: #45667A; --ink-3: #4D6B7D; --on-field: color-mix(in srgb, var(--ink) 78%, transparent);
     --hair: rgba(6,42,64,.10); --hair-2: rgba(6,42,64,.18);
-    --pen: var(--pink-deep); --page-shadow: rgba(124,92,214,.78);
-    --blend: linear-gradient(125deg, var(--sky) 0%, #A996DD 50%, var(--pink) 100%);
+    --pen: var(--pink-deep); --page-lift: 0 2px 4px rgba(6,42,64,.16), 0 24px 48px -20px rgba(6,42,64,.50);
+
     --good: #0E7A3B; --bad: #C4281C;
     --yellow: #FFE234; --green: #5ED67E; --blue: #62BEFF; --hl-pink: #FF78BE;
     --font: "Archivo", "Helvetica Neue", "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
-    --book: "Newsreader", Georgia, "Times New Roman", serif;
+
     --ease: cubic-bezier(.22, 1, .36, 1);
     --lift-1: 0 1px 2px rgba(6,42,64,.08); --lift-2: 0 8px 24px rgba(6,42,64,.10);
   }
   /* Humanities: warm peach where STEM is sky blue. The small things change at once; the field crossfades. */
-  :root[data-mode="editor"] { --sky: #F4A98C; --sky-deep: #B4532F; --sky-pale: #FDEEE6; --page-shadow: rgba(222,84,160,.72); }
+  :root[data-mode="editor"] { --sky: #F4A98C; --sky-deep: #B4532F; --sky-pale: #FDEEE6; }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
   body { margin: 0; font: 400 15px/22px var(--font); color: var(--ink); background: var(--sky); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
   button { font: inherit; cursor: pointer; color: inherit; }
-  :focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+  :focus-visible { outline: 2px solid var(--pink-deep); outline-offset: 2px; }
+  ::selection { background: var(--pink-soft); color: var(--ink); }
+  :root { accent-color: var(--pink-deep); caret-color: var(--pink-deep); }
   .hide { display: none !important; }
   .num { font-variant-numeric: tabular-nums; }
   svg.g { width: 1em; height: 1em; flex: none; }
@@ -91,10 +92,8 @@
 
   /* The sheet, flattened, lying on the field. */
   .stage { position: relative; flex: 1; min-height: 0; margin-top: 8px; }
-  .stage::before { content: ""; position: absolute; inset: -9% -7%; pointer-events: none; opacity: 0; transition: opacity .4s var(--ease);
-    background: radial-gradient(48% 46% at 50% 54%, rgba(229,107,174,.40), rgba(229,107,174,.14) 55%, rgba(229,107,174,0) 74%); }
-  .stage.scanning::before { opacity: 1; }
-  .fit { position: absolute; background: var(--paper); box-shadow: 0 0 0 2px var(--paper), 0 30px 60px -18px var(--page-shadow), 0 10px 22px -12px var(--page-shadow); transition: box-shadow .2s var(--ease); }
+
+  .fit { position: absolute; background: var(--paper); box-shadow: 0 0 0 2px var(--paper), var(--page-lift); transition: box-shadow .2s var(--ease); }
   .fit > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .fit > svg.hud { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 
@@ -103,7 +102,7 @@
   .sweep { position: absolute; inset: 0; border-top: 2px solid var(--pink); opacity: 0; }
   .stage.scanning .sweep, .stage.taking .sweep { opacity: 1; animation: sweep 2.8s linear infinite; }
   .stage.taking .sweep { border-top-color: var(--ink-3); }   /* a grey line while a new sheet is taken in: nothing is being "read" */
-  .stage.scanning .fit { box-shadow: 0 0 0 2px var(--pink), 0 30px 60px -18px var(--page-shadow), 0 10px 22px -12px var(--page-shadow); }
+  .stage.scanning .fit { box-shadow: 0 0 0 2px var(--pink), var(--page-lift); }
   @keyframes sweep { from { transform: translateY(0); } to { transform: translateY(100%); } }
 
   .hud .corner { fill: none; stroke: var(--sky-deep); stroke-width: 2; stroke-linecap: square; }
@@ -150,7 +149,7 @@
   .seg { display: flex; gap: 24px; }
   .seg button { border: 0; background: none; padding: 0; height: 64px; font-size: 15px; font-weight: 500; color: var(--ink-3); display: inline-flex; align-items: center; gap: 8px; transition: color .15s var(--ease); }
   .seg button:hover { color: var(--ink); }
-  .seg button.on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); }
+  .seg button.on { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--ink); }
   .seg .n { font-size: 12px; font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; }
   .pages { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--ink-3); }
   .pages button { min-width: 24px; height: 24px; padding: 0 4px; border: 0; background: none; color: var(--ink-2); border-radius: 6px; font-weight: 500; font-size: 12px; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 1px var(--hair-2); }
@@ -178,7 +177,7 @@
   /* ---- first screen ---- */
   /* The opening: the logo in the middle of the sheet, a little above dead center, and one line. */
   .hello { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; min-height: calc(100vh - 248px); padding-bottom: 12vh;
-    font-size: 20px; line-height: 28px; color: var(--ink-2); text-align: center; }
+    font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); text-align: center; text-wrap: balance; }
   .hello > svg.gmark { width: 48px; height: 48px; flex: none; }
   /* The opening steps aside when a read starts. It fades; its height is not animated. */
   .fold { transition: opacity .2s var(--ease), display .2s allow-discrete; }
@@ -192,7 +191,7 @@
   .marks { border-top: 1px solid var(--hair); }
   .markrow { display: grid; grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; gap: 0 16px; padding: 12px 0; border-bottom: 1px solid var(--hair); }
   .markrow svg { width: 80px; height: 48px; display: block; background: var(--raised); border-radius: 8px; }
-  .markrow b { font-weight: 500; }
+  .markrow b { font-weight: 600; }
   .markrow span { color: var(--ink-2); font-size: 14px; line-height: 20px; }
   /* The little pictures: grey lines of print, the word in ink, the mark in pen. */
   .art .ln { fill: color-mix(in srgb, var(--sky) 36%, white); } .art .wd { fill: var(--ink); }
@@ -204,10 +203,8 @@
   .reading:not(.hide) { animation: arrive .3s var(--ease) both; }
 
   /* ---- the newest answer ---- */
-  .now { border: 2px solid transparent; border-radius: 16px; padding: 24px; margin-bottom: 32px; position: relative;
-    background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--blend) border-box;
-    box-shadow: -22px 26px 50px -34px color-mix(in srgb, var(--sky) 95%, transparent), 22px 26px 50px -34px rgba(229,107,174,.85); }
-  .now.error { background: linear-gradient(var(--paper), var(--paper)) padding-box, linear-gradient(var(--bad), var(--bad)) border-box; box-shadow: none; }
+  .now { border: 1px solid var(--hair-2); border-radius: 12px; padding: 24px; margin-bottom: 32px; position: relative; background: var(--paper); box-shadow: 0 1px 2px rgba(6,42,64,.06), 0 12px 24px -16px rgba(6,42,64,.25); }
+  .now.error { border-color: var(--bad); box-shadow: none; }
   .now.fresh { animation: arrive .4s var(--ease) both; }
   @keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
   .meta { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; flex-wrap: wrap; }
@@ -221,25 +218,25 @@
      left edge and one line length, whatever its length. Longer answers are set a step smaller. */
   .now .body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 24px; align-items: start; }
   .now .body.pic { grid-template-columns: minmax(0, 1fr) clamp(168px, 32%, 232px); }
-  /* The close-up of the mark, as a clipping from the page laid beside the answer. */
-  .snip { margin: 4px 4px 0 0; transform: rotate(1.5deg); }
-  .snip img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: var(--paper); border: 4px solid var(--paper); border-radius: 4px; box-shadow: 0 0 0 1px var(--hair), 0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.08); }
+  /* The close-up of the mark, beside the answer. */
+  .snip { margin: 0; }
+  .snip img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: var(--paper); border-radius: 8px; outline: 1px solid var(--hair-2); outline-offset: -1px; }
   .snip figcaption { margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--ink-3); }
-  /* What Glyph says is set in the book face. The first sentence leads in ink; the rest follows a step quieter. */
-  .words { white-space: pre-line; font-family: var(--book); font-size: clamp(22px, 2vw, 30px); font-weight: 400; line-height: 1.3; font-variant-numeric: lining-nums; margin: 0; text-wrap: pretty; }
+  /* What Glyph says. The first sentence leads, in ink and a heavier weight; the rest follows a step quieter. Fixed sizes: this is a tool, not a poster. */
+  .words { white-space: pre-line; font-size: 20px; font-weight: 400; line-height: 28px; font-variant-numeric: lining-nums; margin: 0; max-width: 34em; text-wrap: pretty; }
   .words:has(> mark) { color: var(--ink-2); }
-  .words mark { color: var(--ink); background: none; font-weight: 500; padding: 0; margin: 0; }
-  .words.mid { font-size: clamp(20px, 1.8vw, 26px); }
-  .words.long { font-size: clamp(18px, 1.6vw, 22px); line-height: 1.35; }
+  .words mark { color: var(--ink); background: none; font-weight: 600; padding: 0; margin: 0; }
+  .words.mid { font-size: 18px; line-height: 26px; }
+  .words.long { font-size: 16px; line-height: 24px; }
   /* An answer about one word starts with the word, wearing the mark that was drawn on it. */
-  .words .term { display: block; width: fit-content; font-size: 1.25em; line-height: 1.2; margin-bottom: .4em; }
+  .words .term { display: block; width: fit-content; font-size: 24px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 8px; }
   .words .term mark { display: inline-block; color: var(--pink-deep); }
   .now.define .term mark { padding-bottom: 6px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.6C22 1.4 40 4.8 61 3.1S100 1.6 119 3.4' fill='none' stroke='%23C24C8E' stroke-width='1.5' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat 0 100% / 100% 6px; }
   .now.find .term mark { padding: 0 8px; margin-left: 2px; border-radius: 3px; box-shadow: 0 0 0 1.5px var(--pen); }
   .now.synonym .term mark { padding: 2px 16px; margin-left: 2px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--pen); }
   .about { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--hair); font-size: 14px; line-height: 20px; color: var(--ink-2); display: flex; gap: 8px; }
   .about b { color: var(--ink); font-weight: 500; flex: none; }
-  .now.error .words { font-family: var(--font); font-size: 15px; line-height: 22px; }
+  .now.error .words { font-size: 15px; line-height: 22px; }
 
   /* ---- while something is on its way: the shape of it, not a spinner ---- */
   .bone { display: block; border-radius: 6px; background: var(--sky-pale); animation: bone 1.2s ease-in-out infinite; }
@@ -260,8 +257,8 @@
 
   /* ---- highlights waiting for the study guide ---- */
   .shelf { margin-bottom: 32px; }
-  .group { display: grid; grid-template-columns: 4px minmax(96px, auto) 1fr; gap: 0 12px; align-items: center; border-radius: 12px; padding: 12px 16px 12px 12px; margin-bottom: 8px; box-shadow: inset 0 0 0 1px var(--hair); }
-  .group i { align-self: stretch; border-radius: 2px; min-height: 32px; }
+  .group { display: grid; grid-template-columns: 12px minmax(96px, auto) 1fr; gap: 0 12px; align-items: center; border-radius: 12px; padding: 12px 16px; margin-bottom: 8px; box-shadow: inset 0 0 0 1px var(--hair); }
+  .group i { width: 12px; height: 20px; border-radius: 3px; }
   .group .name { font-weight: 500; font-size: 14px; line-height: 20px; }
   .group .name small { display: block; font-weight: 400; font-size: 12px; line-height: 16px; color: var(--ink-3); }
   .group .crops { display: flex; gap: 8px; overflow: hidden; justify-content: flex-end; }
@@ -273,7 +270,7 @@
   .past li:last-child { padding-bottom: 0; }
   .past .dot { height: 22px; display: grid; place-items: center; font-size: 18px; color: var(--pen); }
   .past .head { display: flex; align-items: baseline; gap: 8px; }
-  .past .head b { font-weight: 500; }
+  .past .head b { font-weight: 600; }
   .past .head span { font-size: 12px; color: var(--ink-3); }
   .past p { margin: 4px 0 0; color: var(--ink-2); max-width: 34em; }
   .past .on { font-size: 13px; line-height: 20px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -284,25 +281,24 @@
   .past li.error .dot { color: var(--bad); }
 
   /* ---- study guide: a typeset sheet ---- */
-  .sheet { border: 2px solid transparent; border-radius: 16px; padding: 32px 40px 40px; position: relative;
-    background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--blend) border-box; }
+  .sheet { border: 1px solid var(--hair-2); border-radius: 12px; padding: 32px 40px 40px; position: relative; background: var(--paper); }
   .sheet .acts { position: absolute; right: 16px; top: 16px; display: flex; gap: 8px; }
-  #guideText h1 { font-family: var(--book); font-size: 32px; font-weight: 500; line-height: 36px; margin: 0 0 8px; }
+  #guideText h1 { font-size: 28px; font-weight: 600; line-height: 32px; letter-spacing: -.015em; margin: 0 0 8px; }
   #guideText h1 + p { color: var(--ink-2); margin: 0 0 8px; }
-  #guideText h2 { display: flex; align-items: center; gap: 8px; font-family: var(--book); font-size: 20px; line-height: 28px; font-weight: 500; margin: 32px 0 8px; padding-bottom: 8px; background: var(--blend) no-repeat 0 100% / 100% 2px; }
+  #guideText h2 { display: flex; align-items: center; gap: 8px; font-size: 18px; line-height: 24px; font-weight: 600; margin: 40px 0 8px; padding-bottom: 8px; border-bottom: 1px solid var(--hair-2); }
   #guideText h2 i { width: 12px; height: 20px; border-radius: 2px; flex: none; }
-  #guideText h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; margin: 16px 0 4px; }
+  #guideText h3 { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; margin: 20px 0 4px; }
   #guideText h3 i { width: 8px; height: 16px; border-radius: 2px; flex: none; }
   #guideText ul { margin: 0; padding: 0; list-style: none; }
   #guideText li { position: relative; padding: 4px 0 4px 20px; font-size: 16px; line-height: 24px; max-width: 36em; }
   #guideText li::before { content: ""; position: absolute; left: 0; top: 16px; width: 8px; height: 2px; background: var(--pink); }
   #guideText p { margin: 4px 0; color: var(--ink-2); }
   .shelf + .blank { margin-top: 0; }
-  .blank h3 { text-wrap: balance; font-family: var(--book); font-size: clamp(28px, 2.6vw, 36px); font-weight: 500; line-height: 1.15; margin: 16px 0 12px; }
+  .blank h3 { text-wrap: balance; font-size: 28px; font-weight: 600; line-height: 32px; letter-spacing: -.015em; margin: 16px 0 12px; }
   .blank p { margin: 0 0 24px; font-size: 16px; line-height: 24px; color: var(--ink-2); max-width: 30em; }
 
   /* ---- the opening: one thing to do, and the picture of it ---- */
-  .hello small { font-size: 15px; line-height: 20px; color: var(--ink-3); margin-top: -8px; min-height: 20px; }
+  .hello small { font-size: 15px; line-height: 20px; font-weight: 400; letter-spacing: 0; color: var(--ink-2); margin-top: -8px; min-height: 20px; }
   .hello .big { width: 184px; height: 108px; flex: none; border-radius: 12px; background: var(--raised); margin-bottom: 8px; }
   .textlink { all: unset; cursor: pointer; margin-top: 8px; font-size: 14px; line-height: 20px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
   .textlink:hover { color: var(--ink); }
@@ -317,7 +313,7 @@
   .setrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 16px; padding: 12px 0; border-bottom: 1px solid var(--hair); }
   .setrow.mark { grid-template-columns: 56px minmax(0, 1fr) auto; }
   .setrow svg.art { display: block; width: 56px; height: 32px; border-radius: 6px; background: var(--raised); }
-  .setrow b { display: block; font-weight: 500; }
+  .setrow b { display: block; font-weight: 600; }
   .setrow span { display: block; color: var(--ink-2); font-size: 14px; line-height: 20px; }
   .setrow .where { color: var(--ink-3); font-size: 12px; line-height: 16px; margin-top: 4px; }
   .setrow.offed svg.art, .setrow.offed b, .setrow.offed span:not(.where) { opacity: .5; }
@@ -334,14 +330,14 @@
   .say input.pin { height: 36px; width: 144px; padding: 0 12px; border: 0; border-radius: 8px; font: inherit; font-size: 16px; letter-spacing: .2em; text-align: center; color: var(--ink); background: var(--paper); box-shadow: inset 0 0 0 1px var(--hair-2); }
   .formnote { min-height: 20px; margin: 8px 0 0; color: var(--bad); font-size: 13px; line-height: 20px; }
   .lockbox { max-width: 360px; margin: 64px auto 0; text-align: center; }
-  .lockbox h3 { font-family: var(--book); font-size: 28px; line-height: 32px; font-weight: 500; margin: 0 0 8px; }
+  .lockbox h3 { font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 8px; }
   .lockbox .pinrow { justify-content: center; }
   .legendoff { margin: 16px 0 0; font-size: 13px; line-height: 20px; color: var(--ink-3); }
   .legendoff button { all: unset; cursor: pointer; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
   /* ---- bottom bar ---- */
   .foot { display: flex; align-items: center; gap: 16px; padding: 16px 32px; border-top: 1px solid var(--hair); }
-  .btn { flex: none; height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--pink-soft); color: var(--ink); font-weight: 500; font-size: 14px; box-shadow: 0 10px 20px -14px rgba(229,107,174,.9); transition: background-color .15s var(--ease), transform .15s var(--ease); }
+  .btn { flex: none; height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--pink-soft); color: var(--ink); font-weight: 600; font-size: 14px; transition: background-color .15s var(--ease), transform .15s var(--ease); }
   .btn:hover { background: #F6B4D9; }
   .btn:active { transform: scale(.98); }
   .btn:disabled { opacity: .6; cursor: default; }
@@ -357,7 +353,7 @@
     .markrow { grid-template-columns: 80px 1fr; } .markrow span { grid-column: 2; }
   }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .stage.scanning .sweep, .stage.taking .sweep { opacity: 0; } }
-  @media print { .eye, .bar, .foot, .acts, .app::before, .app::after { display: none !important; } body, .app, .say { background: #fff; border: 0; margin: 0; } .app { display: block; height: auto; overflow: visible; } .sheet { border: 0; padding: 0; background: #fff; } .now { box-shadow: none; } }
+  @media print { .eye, .bar, .foot, .acts, .app::before, .app::after { display: none !important; } body, .app, .say { background: #fff; border: 0; margin: 0; } .app { display: block; height: auto; overflow: visible; } .sheet { border: 0; padding: 0; background: #fff; } .now { box-shadow: none; border: 0; padding: 0; } }
 </style>
 </head>
 <body>
