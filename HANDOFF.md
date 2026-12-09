@@ -14,6 +14,22 @@ Entry format: date, who, then short bullets under **Done**, **Found** (bugs, sur
 
 ---
 
+## 2026-12-08 (21:20), Yoon Woo's Claude (after the 21:45 entry below; that one was timed late)
+
+**Done.** He saw the Claude-like look and said "revert that back to normal one". Nothing was
+merged, so nothing was undone in the repo: the normal look is `unslop` (commit `4d08b25`: side
+by side, the sky field with the pink glow, Settings, one thing per screen, skeletons). The
+three tries stay on their own branches, unmerged: `answer-first`, `product-look`, `claude-look`.
+
+**Found.** His Mac (`~/Desktop/glyph-practice-git`) is on `unslop` but at `ceded62`, the first
+commit of that branch (the grey desk of Dec 6), five commits behind. He has been judging tonight's
+looks from screenshots, not from a run. He was given the two commands to pull.
+
+**Need from the other side.**
+[done] Yoon Woo: say whether `claude-look` is the one (no: back to the normal look).
+[open] Yoon Woo: pull `unslop` on the Mac and run it; then say whether `unslop` is merged into
+`main`. No more look changes unless he asks. The older items below stay open.
+
 ## 2026-12-08 (21:45), Yoon Woo's Claude
 
 **Done.** Branch `claude-look` (commit `26c8af3`), cut from `product-look`, not merged. He saw the
@@ -29,8 +45,8 @@ liked), `product-look` (flat sky and peach, "still AIy"), `claude-look` (this on
 
 **Need from the other side.**
 [done] Yoon Woo: run `product-look` and say whether this look is the one (no: see above).
-[open] Yoon Woo: run `claude-look` and say whether this look is the one; then which branch is
-merged into `main`. The older items below stay open.
+[done] Yoon Woo: say whether this look is the one (no: see the entry above). The older items
+below stay open.
 
 ## 2026-12-08 (21:30), Yoon Woo's Claude
 
