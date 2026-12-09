@@ -14,6 +14,19 @@ Entry format: date, who, then short bullets under **Done**, **Found** (bugs, sur
 
 ---
 
+## 2026-12-08 (23:15), Yoon Woo's Claude
+
+**Done.** Branch `viewfinder` (commit `45d7372`), not merged. He saw the dark version and said
+"change color back to what it was", leaving the layout. The camera card, the answers beside it,
+the typefaces and the hover motion stay; the colors are the sky blue and pink again (peach in
+Humanities), with white sheets and navy text. The dark and orange version is the commit before
+(`1f8234c`). Notes under "Dec 8, 22:56" in that branch's `CLAUDE.md`. 95 checks pass; detector
+clean; every screen seen in a browser on `--demo --mock`, both modes.
+
+**Need from the other side.**
+[open] Yoon Woo: run `viewfinder` and say whether this is the one; then which branch is merged
+into `main`. The older items below stay open.
+
 ## 2026-12-08 (22:30), Yoon Woo's Claude
 
 **Done.** Branch `viewfinder` (commit `1f8234c`), cut from `answer-first`, not merged. He found the
