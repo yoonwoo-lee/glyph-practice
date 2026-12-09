@@ -14,6 +14,20 @@ Entry format: date, who, then short bullets under **Done**, **Found** (bugs, sur
 
 ---
 
+## 2026-12-08 (16:45), Yoon Woo's Claude
+
+**Done.** Branch `unslop` (commit `e18660f`), not merged. Yoon Woo found the page of the entry
+below "too many things, so confusing" and asked for one thing per screen, as Uber, Duolingo and
+TikTok do. The opening is now one picture and one line; the Page/Camera switch, the readouts, the
+session clock, the three steps, the row of mark pictures and the footer line are off the page;
+Settings is a small button at the right of the bar; saved highlights sit on the Study guide tab.
+What went and what stayed is listed under "Dec 8, 16:15" in that branch's `CLAUDE.md`. 94 checks
+pass; clicked through in a browser on `--demo --mock`.
+
+**Need from the other side.**
+[open] Yoon Woo: `git pull` on `unslop` and say whether anything taken off should come back
+(the session clock and the Sheet/Page readouts are the likely ones). The items below stay open.
+
 ## 2026-12-08 (17:00), Yoon Woo's Claude
 
 **Done.** Branch `unslop` (commit `a584284`), not merged, built while Yoon Woo was out. A
