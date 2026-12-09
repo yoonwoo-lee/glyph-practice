@@ -14,6 +14,22 @@ Entry format: date, who, then short bullets under **Done**, **Found** (bugs, sur
 
 ---
 
+## 2026-12-08 (19:30), Yoon Woo's Claude
+
+**Done.** Branch `unslop` (commit `4d08b25`), not merged. Skeletons, at his request: while a mark
+is read the newest-answer card shows its outline, and the study guide shows its outline while it
+is built. 94 checks pass; seen in a browser on `--demo --mock`.
+
+**Found.** He asked whether side by side is the best layout and whether to "try something new".
+Answered: the student looks at the paper, not the screen, so the page view only earns half the
+window during set-up. Three options were put to him: (1) answer first, the page view shrunk to a
+corner once the sheet is found (recommended; it is also the layout a phone needs for the
+ten-student test); (2) the page full window with the answer pinned beside the mark; (3) side by
+side kept, narrower on the left. Nothing built.
+
+**Need from the other side.**
+[open] Yoon Woo: which layout to build. The items below stay open.
+
 ## 2026-12-08 (16:45), Yoon Woo's Claude
 
 **Done.** Branch `unslop` (commit `e18660f`), not merged. Yoon Woo found the page of the entry
